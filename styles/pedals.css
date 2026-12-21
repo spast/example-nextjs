@@ -668,6 +668,46 @@
     }
   }
 
+  .pedal-values {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .pedal-values-group {
+    & > ul {
+      display: grid;
+      gap: 4px 12px;
+      margin-top: 4px;
+      padding: 0;
+      color: var(--pedal-text-strong);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      list-style: none;
+    }
+
+    & > .pedal-values-short {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .pedal-source-link {
+    display: flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--pedal-accent);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
   /* View into the pedal */
 
   .build-view-container {

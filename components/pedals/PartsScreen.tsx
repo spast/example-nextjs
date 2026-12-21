@@ -5,6 +5,8 @@ import { BackButton } from "@/components/pedals/BackButton";
 import { BuildView } from "@/components/pedals/BuildView";
 import { highlight } from "@/components/pedals/highlight";
 import { PartDialog } from "@/components/pedals/PartDialog";
+import { PartValues } from "@/components/pedals/PartValues";
+import { circuits } from "@/config/circuits";
 import {
   getSetting,
   type PartId,
@@ -33,6 +35,7 @@ export function PartsScreen({
   const [openId, setOpenId] = useState<PartId | null>(null);
   const changedInDialog = useRef(false);
   const buildView = useRef<HTMLDivElement>(null);
+  const circuit = circuits[pedal.id];
   const openPart = parts.find(({ id }) => id === openId);
 
   return (
@@ -80,6 +83,7 @@ export function PartsScreen({
           </div>
         ))}
       </div>
+      {circuit && <PartValues circuit={circuit} />}
       <div className="pedal-card pedal-shop">
         <div className="pedal-row">
           <span className="pedal-label">Platine bestellen</span>
