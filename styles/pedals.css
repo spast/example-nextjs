@@ -4,32 +4,37 @@
 @import "@fontsource-variable/space-grotesk";
 
 @layer component {
-  /* The app has its own, light-only look. */
+  /* The app has its own, dark-only look. */
   .pedal-page {
-    color-scheme: light;
+    color-scheme: dark;
 
     --theme-font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
     --pedal-font-heading:
       "Space Grotesk Variable", "Space Grotesk", var(--theme-font-sans);
 
-    --pedal-background: #fafaf7;
-    --pedal-surface: #ffffff;
-    --pedal-surface-muted: #f5f5f4;
-    --pedal-border: #e7e5e4;
-    --pedal-border-strong: #d6d3d1;
-    --pedal-border-dashed: #a8a29e;
-    --pedal-text: #1c1917;
-    --pedal-text-strong: #44403c;
-    --pedal-text-muted: #57534e;
-    --pedal-text-disabled: #a8a29e;
-    --pedal-icon-muted: #78716c;
-    --pedal-accent: #c2410c;
-    --pedal-accent-text: #9a3412;
-    --pedal-accent-surface: #ffedd5;
+    --pedal-backdrop: #080706;
+    --pedal-background: #0f0e0d;
+    --pedal-surface: #1b1917;
+    --pedal-surface-muted: #282422;
+    --pedal-border: #34302c;
+    --pedal-border-strong: #4a4540;
+    --pedal-border-dashed: #7d756d;
+    --pedal-text: #faf7f2;
+    --pedal-text-strong: #d6d0c9;
+    --pedal-text-muted: #a8a19a;
+    --pedal-text-disabled: #6f6861;
+    --pedal-icon-muted: #8c857d;
+    --pedal-accent: #ff8a3d;
+    --pedal-accent-text: #ffb07a;
+    --pedal-accent-surface: #3a2113;
+    --pedal-on-accent: #1c0f05;
+
+    /* Overridden with the color of the pedal being shown. */
+    --pedal-highlight: var(--pedal-accent);
 
     display: flex;
     justify-content: center;
-    background-color: var(--pedal-border);
+    background-color: var(--pedal-backdrop);
     color: var(--pedal-text);
     line-height: normal;
 
@@ -219,8 +224,8 @@
   }
 
   .pedal-badge-free {
-    background-color: #dcfce7;
-    color: #166534;
+    background-color: #12301c;
+    color: #6ee7a0;
   }
 
   .pedal-badge-accent {
@@ -266,7 +271,6 @@
   .pedal-progress {
     display: block;
     height: 6px;
-    overflow: hidden;
     background-color: var(--pedal-border);
     border-radius: 3px;
 
@@ -275,6 +279,8 @@
       height: 6px;
       background-color: var(--pedal-accent);
       border-radius: 3px;
+      box-shadow: 0 0 10px
+        color-mix(in srgb, var(--pedal-accent) 60%, transparent);
     }
   }
 
@@ -283,7 +289,9 @@
     background-color: var(--pedal-accent);
     border: 0;
     border-radius: 14px;
-    color: #ffffff;
+    box-shadow: 0 4px 24px
+      color-mix(in srgb, var(--pedal-accent) 30%, transparent);
+    color: var(--pedal-on-accent);
     font-size: 17px;
     font-weight: 600;
   }
@@ -319,9 +327,9 @@
     font-weight: 500;
 
     &[aria-pressed="true"] {
-      background-color: var(--pedal-text);
-      border-color: var(--pedal-text);
-      color: #ffffff;
+      background-color: var(--pedal-accent);
+      border-color: var(--pedal-accent);
+      color: var(--pedal-on-accent);
     }
   }
 
@@ -345,9 +353,15 @@
     justify-content: center;
     width: 56px;
     height: 56px;
-    background-color: var(--pedal-accent-surface);
+    background-color: color-mix(
+      in srgb,
+      var(--pedal-highlight) 16%,
+      var(--pedal-surface)
+    );
     border-radius: 12px;
-    color: var(--pedal-accent);
+    box-shadow: 0 0 16px
+      color-mix(in srgb, var(--pedal-highlight) 18%, transparent);
+    color: var(--pedal-highlight);
 
     & .icon.icon-pedal {
       width: 28px;
@@ -400,13 +414,16 @@
     flex-direction: column;
     gap: 12px;
     padding: 16px;
-    background-color: var(--pedal-text);
+    background-color: var(--pedal-surface);
+    border: 1px solid
+      color-mix(in srgb, var(--pedal-highlight) 45%, var(--pedal-border));
     border-radius: 16px;
-    color: var(--pedal-background);
+    box-shadow: 0 0 28px
+      color-mix(in srgb, var(--pedal-highlight) 12%, transparent);
   }
 
   .pedal-soundcheck-note {
-    color: var(--pedal-border-strong);
+    color: var(--pedal-highlight);
     font-size: 12px;
   }
 
@@ -419,14 +436,15 @@
   .pedal-page .pedal-soundcheck-mode {
     min-height: 44px;
     background-color: transparent;
-    border: 1px solid var(--pedal-text-muted);
+    border: 1px solid var(--pedal-border-strong);
     border-radius: 10px;
     font-size: 15px;
     font-weight: 600;
 
     &[aria-pressed="true"] {
-      background-color: var(--pedal-background);
-      color: var(--pedal-text);
+      background-color: var(--pedal-highlight);
+      border-color: var(--pedal-highlight);
+      color: var(--pedal-on-accent);
     }
   }
 
@@ -443,7 +461,7 @@
     justify-content: center;
     width: 48px;
     height: 48px;
-    background-color: var(--pedal-text-strong);
+    background-color: var(--pedal-surface-muted);
     border: 0;
     border-radius: 24px;
     color: var(--pedal-text-disabled);
@@ -458,12 +476,12 @@
 
   .pedal-player-track {
     height: 4px;
-    background-color: var(--pedal-text-strong);
+    background-color: var(--pedal-border);
     border-radius: 2px;
   }
 
   .pedal-player-status {
-    color: var(--pedal-border-strong);
+    color: var(--pedal-text-muted);
     font-size: 13px;
   }
 
@@ -508,7 +526,7 @@
   }
 
   .pedal-step-text {
-    color: #292524;
+    color: var(--pedal-text-strong);
     font-size: 17px;
     line-height: 1.5;
   }
@@ -518,10 +536,10 @@
     align-items: flex-start;
     gap: 10px;
     padding: 12px 14px;
-    background-color: #fff7ed;
-    border: 1px solid #fdba74;
+    background-color: #2e1f0c;
+    border: 1px solid #8a5a1c;
     border-radius: 12px;
-    color: #7c2d12;
+    color: #ffd9a0;
     font-size: 15px;
     line-height: 1.4;
 
@@ -565,7 +583,7 @@
     min-height: 44px;
     background-color: var(--pedal-text);
     border-radius: 10px;
-    color: #ffffff;
+    color: var(--pedal-background);
     font-size: 15px;
     font-weight: 600;
     text-decoration: none;
@@ -585,7 +603,7 @@
     padding: 0 14px;
     background: none;
     border: 0;
-    border-bottom: 1px solid var(--pedal-surface-muted);
+    border-bottom: 1px solid var(--pedal-border);
     font-size: 15px;
     text-align: left;
 
@@ -599,6 +617,7 @@
       & .pedal-checkbox {
         background-color: var(--pedal-accent);
         border-color: var(--pedal-accent);
+        color: var(--pedal-on-accent);
       }
     }
   }
@@ -613,7 +632,7 @@
     background-color: var(--pedal-surface);
     border: 2px solid var(--pedal-border-dashed);
     border-radius: 6px;
-    color: #ffffff;
+    color: transparent;
 
     & .icon.icon-check {
       width: 14px;
@@ -643,6 +662,8 @@
 
     &[aria-pressed="true"] {
       border-color: var(--pedal-accent);
+      box-shadow: 0 0 20px
+        color-mix(in srgb, var(--pedal-accent) 18%, transparent);
     }
   }
 
@@ -726,6 +747,8 @@
 
       &::before {
         background-color: var(--pedal-accent);
+        box-shadow: 0 0 12px
+          color-mix(in srgb, var(--pedal-accent) 70%, transparent);
       }
     }
   }

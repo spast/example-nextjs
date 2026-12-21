@@ -8,6 +8,8 @@ export type Pedal = {
   free: boolean;
   short: string;
   blurb: string;
+  /** Highlight color, like the LED on the finished pedal. */
+  color: string;
 };
 
 export const pedals: Pedal[] = [
@@ -20,6 +22,7 @@ export const pedals: Pedal[] = [
     short: "Mehr Lautstärke, klarer Klang",
     blurb:
       "Macht dein Signal lauter, ohne den Klang zu verbiegen. Wenige Bauteile, ideal als erstes Pedal.",
+    color: "#ffb020",
   },
   {
     id: "fuzz",
@@ -30,6 +33,7 @@ export const pedals: Pedal[] = [
     short: "Kräftig und kratzig",
     blurb:
       "Kräftige, kratzige Verzerrung mit zwei Transistoren. Klingt nach 60er-Rock.",
+    color: "#ff6b9a",
   },
   {
     id: "overdrive",
@@ -40,6 +44,7 @@ export const pedals: Pedal[] = [
     short: "Warm und mittig",
     blurb:
       "Warme, mittige Verzerrung mit Operationsverstärker und Clipping-Dioden.",
+    color: "#5eead4",
   },
 ];
 

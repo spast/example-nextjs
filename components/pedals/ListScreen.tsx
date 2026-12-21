@@ -1,5 +1,6 @@
 import { IconChevronRight } from "@/components/icons/ChevronRight";
 import { IconPedal } from "@/components/icons/Pedal";
+import { highlight } from "@/components/pedals/highlight";
 import { type Filter, filters, pedals } from "@/config/pedals";
 
 type Props = {
@@ -41,6 +42,7 @@ export function ListScreen({ filter, subscribed, onFilter, onOpen }: Props) {
             key={pedal.id}
             type="button"
             className="pedal-card pedal-list-item"
+            style={highlight(pedal)}
             onClick={() => onOpen(pedal.id)}
           >
             <span className="pedal-thumbnail">

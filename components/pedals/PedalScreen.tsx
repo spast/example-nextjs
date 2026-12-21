@@ -1,6 +1,7 @@
 import { IconChevronRight } from "@/components/icons/ChevronRight";
 import { IconLock } from "@/components/icons/Lock";
 import { BackButton } from "@/components/pedals/BackButton";
+import { highlight } from "@/components/pedals/highlight";
 import type { Section } from "@/components/pedals/PedalApp";
 import { SoundCheck } from "@/components/pedals/SoundCheck";
 import { type Pedal, steps } from "@/config/pedals";
@@ -44,7 +45,7 @@ export function PedalScreen({ pedal, locked, onBack, onOpen }: Props) {
   ];
 
   return (
-    <div className="pedal-screen">
+    <div className="pedal-screen" style={highlight(pedal)}>
       <BackButton onClick={onBack}>Alle Pedale</BackButton>
       <div className="pedal-photo">Foto des fertigen Pedals</div>
       <div className="pedal-intro pedal-intro-loose">
