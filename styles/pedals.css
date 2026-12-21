@@ -708,6 +708,51 @@
     }
   }
 
+  /* Schematics */
+
+  .schematic {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .schematic-zoom {
+    display: flex;
+    gap: 8px;
+
+    & > button {
+      width: 44px;
+      height: 44px;
+      background-color: var(--pedal-surface);
+      border: 1px solid var(--pedal-border-strong);
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 600;
+
+      &:disabled {
+        color: var(--pedal-text-disabled);
+      }
+    }
+  }
+
+  .schematic-viewport {
+    max-height: 60vh;
+    overflow: auto;
+    background-color: var(--pedal-surface);
+    border: 1px solid var(--pedal-border);
+    border-radius: 14px;
+
+    & > img {
+      max-width: none;
+      height: auto;
+    }
+  }
+
+  .pedal-license > a {
+    color: inherit;
+  }
+
   /* View into the pedal */
 
   .build-view-container {

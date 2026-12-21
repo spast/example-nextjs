@@ -5,7 +5,8 @@ export type PedalType =
   | "Distortion"
   | "Kompressor"
   | "Filter"
-  | "Modulation";
+  | "Modulation"
+  | "Digital";
 
 export type Pedal = {
   id: string;
@@ -30,6 +31,50 @@ export const pedals: Pedal[] = [
     blurb:
       "Macht dein Signal lauter, ohne den Klang zu verbiegen. Wenige Bauteile, ideal als erstes Pedal.",
     color: "#ffb020",
+  },
+  {
+    id: "mosfet-overdrive",
+    name: "MOSFET-Overdrive",
+    type: "Overdrive",
+    level: "Mittel",
+    free: true,
+    short: "Weich und dynamisch",
+    blurb:
+      "Mittlere Verzerrung mit MOSFETs und Dioden, die stark auf deinen Anschlag reagiert. Voice regelt Bass und Verzerrung zugleich.",
+    color: "#a3e635",
+  },
+  {
+    id: "four-stage-fuzz",
+    name: "Sustain-Fuzz",
+    type: "Fuzz",
+    level: "Mittel",
+    free: true,
+    short: "Dicht und lang ausklingend",
+    blurb:
+      "Vier Transistorstufen, zwei davon mit Dioden. Klingt dicht und singt lange nach.",
+    color: "#f472b6",
+  },
+  {
+    id: "double-overdrive",
+    name: "Doppel-Overdrive",
+    type: "Overdrive",
+    level: "Fortgeschritten",
+    free: true,
+    short: "Zwei Overdrives in einem",
+    blurb:
+      "Zwei Overdrives hintereinander, einzeln oder zusammen nutzbar. Mit umschaltbarem Clipping für beide.",
+    color: "#38bdf8",
+  },
+  {
+    id: "digital",
+    name: "Digitalpedal",
+    type: "Digital",
+    level: "Fortgeschritten",
+    free: true,
+    short: "Programmierbar, viele Effekte",
+    blurb:
+      "Ein Rechenmodul erzeugt den Effekt. Du lädst fertige Programme darauf oder schreibst eigene.",
+    color: "#818cf8",
   },
   {
     id: "fuzz",
@@ -154,6 +199,7 @@ export const filters: Filter[] = [
   "Kompressor",
   "Filter",
   "Modulation",
+  "Digital",
 ];
 
 export type Step = {

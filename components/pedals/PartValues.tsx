@@ -1,4 +1,4 @@
-import { SchematicLink } from "@/components/pedals/SchematicLink";
+import { CircuitSource } from "@/components/pedals/CircuitSource";
 import type { Circuit } from "@/config/circuits";
 
 type Props = {
@@ -10,7 +10,9 @@ export function PartValues({ circuit }: Props) {
     <section className="pedal-card pedal-values">
       <div className="pedal-intro">
         <h2 className="pedal-heading-small">Werte</h2>
-        <p className="pedal-text-small">Nach dem Vorbild {circuit.model}</p>
+        {circuit.model && (
+          <p className="pedal-text-small">Nach dem Vorbild {circuit.model}</p>
+        )}
       </div>
       {circuit.groups.map(({ label, items }) => (
         <div key={label} className="pedal-values-group">
@@ -23,10 +25,12 @@ export function PartValues({ circuit }: Props) {
         </div>
       ))}
       <p className="pedal-caption">
-        {circuit.note} Aus einem Simulationsmodell übernommen und nicht
-        nachgebaut. Prüfe die Werte vor dem Löten am Schaltplan.
+        {circuit.note}{" "}
+        {!circuit.license &&
+          "Aus einem Simulationsmodell übernommen und nicht nachgebaut. "}
+        Prüfe die Werte vor dem Löten am Schaltplan.
       </p>
-      <SchematicLink circuit={circuit} />
+      <CircuitSource circuit={circuit} />
     </section>
   );
 }
