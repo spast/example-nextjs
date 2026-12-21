@@ -202,42 +202,6 @@ export const filters: Filter[] = [
   "Digital",
 ];
 
-export type Step = {
-  title: string;
-  text: string;
-  warning?: string;
-};
-
-export const steps: Step[] = [
-  {
-    title: "Widerstände einlöten",
-    text: "Beginne mit den flachsten Bauteilen. Beine durchstecken, leicht umbiegen, löten, Überstand abknipsen.",
-  },
-  {
-    title: "Kondensatoren einlöten",
-    text: "Folienkondensatoren haben keine Polung. Vergleiche den aufgedruckten Wert mit dem Bestückungsplan.",
-  },
-  {
-    title: "Elko einlöten",
-    text: "Der Elko hat eine Polung. Der Streifen auf dem Gehäuse und das kürzere Bein zeigen auf Minus.",
-    warning: "Falsch herum eingelötet kann der Elko kaputtgehen.",
-  },
-  {
-    title: "Transistor einlöten",
-    text: "Die flache Seite zeigt zur Markierung auf der Platine. Zügig löten und nicht zu lange heizen.",
-  },
-  {
-    title: "Poti, Buchsen, Schalter",
-    text: "Poti auf die Platine setzen, dann Klinkenbuchsen, DC-Buchse und Fußschalter nach dem Verdrahtungsplan anschließen.",
-  },
-  {
-    title: "Testen",
-    text: "Netzteil, Gitarre und Verstärker anschließen und den Schalter treten. Kein Ton? Dann hilft die Fehlersuche unter Grundlagen.",
-    warning:
-      "Nur 9-V-Netzteile für Effektpedale mit Minus in der Mitte verwenden.",
-  },
-];
-
 export const areas = {
   schematic: {
     title: "Schaltplan",

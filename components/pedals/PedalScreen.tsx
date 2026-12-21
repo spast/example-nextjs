@@ -4,9 +4,14 @@ import { BackButton } from "@/components/pedals/BackButton";
 import { highlight } from "@/components/pedals/highlight";
 import type { Section } from "@/components/pedals/PedalApp";
 import { SoundCheck } from "@/components/pedals/SoundCheck";
-import { type Pedal, steps } from "@/config/pedals";
+import type { Pedal } from "@/config/pedals";
+import { getSteps } from "@/config/steps";
 
-const sections: { id: Section; label: string; description: string }[] = [
+const sections: {
+  id: Section;
+  label: string;
+  description: string | ((pedal: Pedal) => string);
+}[] = [
   {
     id: "schematic",
     label: "Schaltplan",
@@ -20,7 +25,8 @@ const sections: { id: Section; label: string; description: string }[] = [
   {
     id: "steps",
     label: "Lötanleitung",
-    description: `${steps.length} Schritte, ein Schritt pro Seite`,
+    description: ({ id }) =>
+      `${getSteps(id).length} Schritte, ein Schritt pro Seite`,
   },
   {
     id: "tuning",
@@ -72,7 +78,11 @@ export function PedalScreen({ pedal, locked, onBack, onOpen }: Props) {
           >
             <span className="pedal-section-body">
               <span className="pedal-label">{label}</span>
-              <span className="pedal-caption">{description}</span>
+              <span className="pedal-caption">
+                {typeof description === "string"
+                  ? description
+                  : description(pedal)}
+              </span>
             </span>
             {locked && (
               <span className="pedal-badge pedal-badge-tall">

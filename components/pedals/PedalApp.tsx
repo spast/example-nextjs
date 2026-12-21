@@ -10,7 +10,8 @@ import { PedalScreen } from "@/components/pedals/PedalScreen";
 import { ProjectsScreen } from "@/components/pedals/ProjectsScreen";
 import { StepsScreen } from "@/components/pedals/StepsScreen";
 import type { PartId, PartSettings } from "@/config/parts";
-import { type Filter, pedals, steps } from "@/config/pedals";
+import { type Filter, pedals } from "@/config/pedals";
+import { getSteps } from "@/config/steps";
 
 const tabs = [
   { screen: "list", label: "Pedale" },
@@ -41,6 +42,7 @@ export function PedalApp() {
 
   const pedal = pedals.find(({ id }) => id === pedalId) ?? pedals[0];
   const locked = !pedal.free && !subscribed;
+  const steps = getSteps(pedal.id);
   const step = progress[pedal.id] ?? 0;
   const installed = installedParts[pedal.id] ?? [];
   const settings = partSettings[pedal.id] ?? {};
@@ -103,6 +105,7 @@ export function PedalApp() {
         )}
         {screen === "steps" && (
           <StepsScreen
+            steps={steps}
             step={step}
             onPause={goToPedal}
             onPrevious={() =>

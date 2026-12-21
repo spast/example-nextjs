@@ -1,6 +1,6 @@
 import { BackButton } from "@/components/pedals/BackButton";
 import { CircuitSource } from "@/components/pedals/CircuitSource";
-import { SchematicViewer } from "@/components/pedals/SchematicViewer";
+import { ImageViewer } from "@/components/pedals/ImageViewer";
 import { circuits } from "@/config/circuits";
 import { areas, type Pedal } from "@/config/pedals";
 
@@ -20,7 +20,11 @@ export function AreaScreen({ pedal, area, onBack }: Props) {
       <h1 className="pedal-heading pedal-heading-medium">{title}</h1>
       {circuit?.schematics ? (
         circuit.schematics.map((schematic) => (
-          <SchematicViewer key={schematic.src} schematic={schematic} />
+          <ImageViewer
+            key={schematic.src}
+            image={schematic}
+            kind="Schaltplan"
+          />
         ))
       ) : (
         <div className="pedal-placeholder pedal-placeholder-square">{body}</div>

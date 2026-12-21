@@ -26,7 +26,7 @@ const LTSPICE =
   "https://github.com/Cushychicken/ltspice-guitar-pedals/blob/master";
 
 // Open source hardware by Cleveland Music Co., at commit d128145.
-const CLEVELAND =
+export const CLEVELAND =
   "https://github.com/clevelandmusicco/open-source-pedals/tree/main";
 
 export const circuits: Partial<Record<string, Circuit>> = {
@@ -594,15 +594,15 @@ export const circuits: Partial<Record<string, Circuit>> = {
           "1 × RC4580 (2 Operationsverstärker)",
           "1 × MMBF5457 (JFET)",
           "9 × 1N4148W (Clipping)",
-          "2 LEDs (Clipping)",
+          "2 rote LEDs, 3 mm (Clipping)",
         ],
       },
       {
         label: "Weiteres",
-        items: ["2 Kippschalter"],
+        items: ["1 Kippschalter Ein-Aus-Ein", "1 Kippschalter Ein-Ein"],
       },
     ],
-    note: "C13 (100 pF) steht im Schaltplan, fehlt aber in der Stückliste der Quelle. Der Plan zeigt nur die Effektplatine. Die Pläne für Buchsen, Versorgung und Umschaltung fehlen in der Quelle noch. Fast alle Bauteile sind SMD, also sehr klein. Du kannst die Platine fertig bestückt bestellen und lötest dann nur die großen Teile.",
+    note: "C11, C13, C14, die LEDs und der Trimmer stehen nicht in der Stückliste der Quelle, weil du sie selbst einlötest. Der Plan zeigt nur die Effektplatine. Die Pläne für Buchsen, Versorgung und Umschaltung fehlen in der Quelle noch. Fast alle Bauteile sind SMD, also sehr klein. Du kannst die Platine fertig bestückt bestellen und lötest dann nur die großen Teile.",
   },
   "four-stage-fuzz": {
     model: "Electro-Harmonix Big Muff",

@@ -4,11 +4,13 @@ import type { Schematic } from "@/config/circuits";
 const ZOOM_LEVELS = [1, 1.75, 3, 5];
 
 type Props = {
-  schematic: Schematic;
+  image: Schematic;
+  /** What the image shows, for screen readers. */
+  kind: "Schaltplan" | "Platine";
 };
 
-export function SchematicViewer({ schematic }: Props) {
-  const { label, src, width, height } = schematic;
+export function ImageViewer({ image, kind }: Props) {
+  const { label, src, width, height } = image;
   const [level, setLevel] = useState(0);
   const viewport = useRef<HTMLDivElement>(null);
   // Center of the visible area, relative to the size of the image.
@@ -36,10 +38,10 @@ export function SchematicViewer({ schematic }: Props) {
   }, [level]);
 
   return (
-    <figure className="schematic">
+    <figure className="image-viewer">
       <div className="pedal-row">
         <figcaption className="pedal-label">{label}</figcaption>
-        <div className="schematic-zoom">
+        <div className="image-viewer-zoom">
           <button
             type="button"
             aria-label={`${label} verkleinern`}
@@ -60,14 +62,14 @@ export function SchematicViewer({ schematic }: Props) {
       </div>
       <div
         ref={viewport}
-        className="schematic-viewport"
+        className="image-viewer-viewport"
         role="region"
-        aria-label={`Schaltplan: ${label}`}
+        aria-label={`${kind}: ${label}`}
         tabIndex={0}
       >
         <img
           src={src}
-          alt={`Schaltplan: ${label}`}
+          alt={`${kind}: ${label}`}
           width={width}
           height={height}
           style={{ width: `${ZOOM_LEVELS[level] * 100}%` }}

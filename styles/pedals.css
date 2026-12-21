@@ -708,16 +708,16 @@
     }
   }
 
-  /* Schematics */
+  /* Schematics and boards */
 
-  .schematic {
+  .image-viewer {
     display: flex;
     flex-direction: column;
     gap: 8px;
     margin: 0;
   }
 
-  .schematic-zoom {
+  .image-viewer-zoom {
     display: flex;
     gap: 8px;
 
@@ -736,7 +736,7 @@
     }
   }
 
-  .schematic-viewport {
+  .image-viewer-viewport {
     max-height: 60vh;
     overflow: auto;
     background-color: var(--pedal-surface);

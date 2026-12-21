@@ -1,5 +1,6 @@
 import { ProgressBar } from "@/components/pedals/ProgressBar";
-import { pedals, steps } from "@/config/pedals";
+import { pedals } from "@/config/pedals";
+import { getSteps } from "@/config/steps";
 
 type Props = {
   progress: Record<string, number>;
@@ -21,9 +22,9 @@ export function ProjectsScreen({ progress, onResume }: Props) {
         >
           <span className="pedal-label-large">{name}</span>
           <span className="pedal-text-small">
-            Lötanleitung: Schritt {progress[id] + 1} von {steps.length}
+            Lötanleitung: Schritt {progress[id] + 1} von {getSteps(id).length}
           </span>
-          <ProgressBar step={progress[id]} />
+          <ProgressBar step={progress[id]} total={getSteps(id).length} />
           <span className="pedal-project-action">Weiterbauen</span>
         </button>
       ))}
