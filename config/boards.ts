@@ -122,7 +122,15 @@ function resistance(ohms: number) {
   return `${Number(value.toPrecision(2)).toLocaleString("de-DE")} ${unit}`;
 }
 
-type Taper = "A" | "B";
+/** Logarithmic (A) or linear (B). */
+export type Taper = "A" | "B";
+
+/** How much of the resistance is between pins 1 and 2, both in percent. */
+export function turnToShare(percent: number, taper: Taper) {
+  if (taper === "B") return percent;
+  // Logarithmic pots are commonly made of two straight sections.
+  return percent <= 50 ? percent * 0.3 : 15 + (percent - 50) * 1.7;
+}
 
 function turnControl(ohms: number, taper: Taper): Part["control"] {
   return {
@@ -130,13 +138,7 @@ function turnControl(ohms: number, taper: Taper): Part["control"] {
     label: "Drehen",
     initial: 50,
     result: (percent) => {
-      // Logarithmic pots are commonly made of two straight sections.
-      const share =
-        taper === "B"
-          ? percent
-          : percent <= 50
-            ? percent * 0.3
-            : 15 + (percent - 50) * 1.7;
+      const share = turnToShare(percent, taper);
       const first = (ohms * share) / 100;
       return `${taper === "A" ? "Ungefähr " : ""}${resistance(first)} zwischen Bein 1 und 2, ${resistance(ohms - first)} zwischen Bein 2 und 3`;
     },

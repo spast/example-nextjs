@@ -946,6 +946,123 @@
     font-size: 9px;
   }
 
+  /* Simulation */
+
+  .simulation {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .simulation-viewport {
+    height: 340px;
+    overflow: auto;
+    background-color: #131110;
+    border: 1px solid var(--pedal-border);
+    border-radius: 14px;
+    cursor: crosshair;
+  }
+
+  .simulation-area {
+    min-width: 100%;
+  }
+
+  /* Stays in place and draws the part that is scrolled to. */
+  .simulation-canvas {
+    position: sticky;
+    top: 0;
+    left: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .simulation-legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--pedal-text-muted);
+    font-size: 12px;
+  }
+
+  .simulation-scale {
+    width: 56px;
+    height: 6px;
+    background: linear-gradient(90deg, #4f8cff, #c084fc, #ff8a3d);
+    border-radius: 3px;
+  }
+
+  .simulation-legend-dots {
+    margin-left: auto;
+  }
+
+  .simulation-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .simulation-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .simulation-select {
+    min-height: 44px;
+    padding: 0 12px;
+    background-color: var(--pedal-surface-muted);
+    border: 1px solid var(--pedal-border-strong);
+    border-radius: 10px;
+    color: inherit;
+    font: inherit;
+    font-size: 16px;
+  }
+
+  .simulation-scope {
+    width: 100%;
+    height: 150px;
+    overflow: hidden;
+    background-color: #131110;
+    border-radius: 10px;
+
+    canvas {
+      display: block;
+    }
+  }
+
+  .simulation-traces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .simulation-trace-input {
+    color: var(--pedal-text-muted);
+  }
+
+  .simulation-trace-measured {
+    color: var(--pedal-highlight);
+  }
+
+  .simulation-knob {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 92px 1fr 48px;
+    gap: 10px;
+    font-size: 15px;
+  }
+
+  .simulation-knob-value {
+    color: var(--pedal-text-muted);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
   /* Part details */
 
   .part-dialog {

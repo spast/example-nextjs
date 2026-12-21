@@ -5,6 +5,7 @@ import { highlight } from "@/components/pedals/highlight";
 import type { Section } from "@/components/pedals/PedalApp";
 import { SoundCheck } from "@/components/pedals/SoundCheck";
 import type { Pedal } from "@/config/pedals";
+import { simulations } from "@/config/simulations";
 import { getSteps } from "@/config/steps";
 
 const sections: {
@@ -16,6 +17,11 @@ const sections: {
     id: "schematic",
     label: "Schaltplan",
     description: "Zoombar, Bauteile antippen",
+  },
+  {
+    id: "simulation",
+    label: "Schaltung live",
+    description: "Strom, Spannung und Signal in Zeitlupe",
   },
   {
     id: "parts",
@@ -50,6 +56,10 @@ export function PedalScreen({ pedal, locked, onBack, onOpen }: Props) {
     { label: "Teilekosten", value: "[offen]" },
   ];
 
+  const visibleSections = sections.filter(
+    ({ id }) => id !== "simulation" || simulations[pedal.id],
+  );
+
   return (
     <div className="pedal-screen" style={highlight(pedal)}>
       <BackButton onClick={onBack}>Alle Pedale</BackButton>
@@ -69,7 +79,7 @@ export function PedalScreen({ pedal, locked, onBack, onOpen }: Props) {
       <SoundCheck />
       <div className="pedal-sections">
         <h2 className="pedal-heading-small">Bauen</h2>
-        {sections.map(({ id, label, description }) => (
+        {visibleSections.map(({ id, label, description }) => (
           <button
             key={id}
             type="button"

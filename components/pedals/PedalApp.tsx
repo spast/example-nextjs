@@ -8,6 +8,7 @@ import { PartsScreen } from "@/components/pedals/PartsScreen";
 import { PaywallScreen } from "@/components/pedals/PaywallScreen";
 import { PedalScreen } from "@/components/pedals/PedalScreen";
 import { ProjectsScreen } from "@/components/pedals/ProjectsScreen";
+import { SimulationScreen } from "@/components/pedals/SimulationScreen";
 import { StepsScreen } from "@/components/pedals/StepsScreen";
 import type { PartSettings } from "@/config/parts";
 import { type Filter, pedals } from "@/config/pedals";
@@ -20,7 +21,7 @@ const tabs = [
 ] as const;
 
 /** Parts of a pedal's build guide. Locked without a subscription. */
-export type Section = "schematic" | "parts" | "steps" | "tuning";
+export type Section = "schematic" | "simulation" | "parts" | "steps" | "tuning";
 
 type Screen = (typeof tabs)[number]["screen"] | Section | "pedal" | "paywall";
 
@@ -128,6 +129,9 @@ export function PedalApp() {
             }
             onBack={goToPedal}
           />
+        )}
+        {screen === "simulation" && (
+          <SimulationScreen pedal={pedal} onBack={goToPedal} />
         )}
         {(screen === "schematic" || screen === "tuning") && (
           <AreaScreen pedal={pedal} area={screen} onBack={goToPedal} />
