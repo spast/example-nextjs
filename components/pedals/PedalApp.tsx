@@ -9,6 +9,7 @@ import { PaywallScreen } from "@/components/pedals/PaywallScreen";
 import { PedalScreen } from "@/components/pedals/PedalScreen";
 import { ProjectsScreen } from "@/components/pedals/ProjectsScreen";
 import { StepsScreen } from "@/components/pedals/StepsScreen";
+import type { PartId, PartSettings } from "@/config/parts";
 import { type Filter, pedals, steps } from "@/config/pedals";
 
 const tabs = [
@@ -30,15 +31,19 @@ export function PedalApp() {
   const [subscribed, setSubscribed] = useState(false);
   // Current step index of each started build, by pedal id.
   const [progress, setProgress] = useState<Record<string, number>>({});
-  // Parts ticked off, by pedal id.
-  const [checkedParts, setCheckedParts] = useState<Record<string, string[]>>(
-    {},
-  );
+  // Parts that are ticked off and shown in the pedal, by pedal id.
+  const [installedParts, setInstalledParts] = useState<
+    Record<string, PartId[]>
+  >({});
+  const [partSettings, setPartSettings] = useState<
+    Record<string, PartSettings>
+  >({});
 
   const pedal = pedals.find(({ id }) => id === pedalId) ?? pedals[0];
   const locked = !pedal.free && !subscribed;
   const step = progress[pedal.id] ?? 0;
-  const checked = checkedParts[pedal.id] ?? [];
+  const installed = installedParts[pedal.id] ?? [];
+  const settings = partSettings[pedal.id] ?? {};
 
   const goToPedal = () => setScreen("pedal");
 
@@ -64,12 +69,12 @@ export function PedalApp() {
     goToPedal();
   }
 
-  function togglePart(part: string) {
-    setCheckedParts({
-      ...checkedParts,
-      [pedal.id]: checked.includes(part)
-        ? checked.filter((other) => other !== part)
-        : [...checked, part],
+  function togglePart(part: PartId) {
+    setInstalledParts({
+      ...installedParts,
+      [pedal.id]: installed.includes(part)
+        ? installed.filter((other) => other !== part)
+        : [...installed, part],
     });
   }
 
@@ -109,8 +114,15 @@ export function PedalApp() {
         {screen === "parts" && (
           <PartsScreen
             pedal={pedal}
-            checked={checked}
+            installed={installed}
+            settings={settings}
             onToggle={togglePart}
+            onSetting={(part, setting) =>
+              setPartSettings({
+                ...partSettings,
+                [pedal.id]: { ...settings, [part]: setting },
+              })
+            }
             onBack={goToPedal}
           />
         )}

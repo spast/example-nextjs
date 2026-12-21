@@ -88,19 +88,6 @@ export const steps: Step[] = [
   },
 ];
 
-export const parts = [
-  "Platine",
-  "Widerstände (Werte laut Liste)",
-  "Kondensatoren",
-  "Elko",
-  "Transistor",
-  "Poti",
-  "2 Klinkenbuchsen 6,3 mm",
-  "DC-Buchse 2,1 mm",
-  "Fußschalter 3PDT",
-  "Gehäuse 125B",
-];
-
 export const areas = {
   schematic: {
     title: "Schaltplan",

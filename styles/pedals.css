@@ -595,31 +595,58 @@
     overflow: hidden;
   }
 
-  .pedal-page .pedal-part {
+  .pedal-part {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 52px;
-    padding: 0 14px;
-    background: none;
-    border: 0;
     border-bottom: 1px solid var(--pedal-border);
-    font-size: 15px;
-    text-align: left;
 
-    &:focus-visible {
-      outline-offset: -2px;
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    & > button {
+      min-height: 52px;
+      background: none;
+      border: 0;
+
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+    }
+  }
+
+  .pedal-part-check {
+    padding: 0 12px 0 14px;
+
+    & .icon-check path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
     }
 
     &[aria-pressed="true"] {
-      color: var(--pedal-text-muted);
-
       & .pedal-checkbox {
         background-color: var(--pedal-accent);
         border-color: var(--pedal-accent);
         color: var(--pedal-on-accent);
       }
+
+      & .icon-check path {
+        stroke-dashoffset: 0;
+      }
+
+      & + .pedal-part-details {
+        color: var(--pedal-text-muted);
+      }
     }
+  }
+
+  .pedal-page .pedal-part-details {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    justify-content: space-between;
+    padding: 0 14px 0 0;
+    font-size: 15px;
+    text-align: left;
   }
 
   .pedal-checkbox {
@@ -638,6 +665,277 @@
       width: 14px;
       height: 14px;
       stroke-width: 3.5;
+    }
+  }
+
+  /* View into the pedal */
+
+  .build-view-container {
+    scroll-margin: 16px;
+  }
+
+  .build-view {
+    width: 100%;
+    max-height: 380px;
+  }
+
+  .build-part {
+    cursor: pointer;
+  }
+
+  .build-hit-area {
+    fill: transparent;
+  }
+
+  .build-enclosure,
+  .build-board {
+    fill: transparent;
+    stroke: var(--pedal-border-dashed);
+    stroke-dasharray: 5 5;
+  }
+
+  .build-inside {
+    fill: transparent;
+  }
+
+  .build-graphic {
+    opacity: 0.28;
+    filter: grayscale(1);
+  }
+
+  .build-wire {
+    display: none;
+    fill: none;
+    stroke: var(--pedal-highlight);
+    stroke-dasharray: 1;
+    stroke-linecap: round;
+    stroke-width: 2.5;
+  }
+
+  .build-part-installed {
+    & .build-enclosure {
+      stroke: #a8a19a;
+      stroke-dasharray: none;
+    }
+
+    & .build-inside {
+      fill: #131110;
+    }
+
+    & .build-board {
+      fill: #17452f;
+      stroke: #3b8a62;
+      stroke-dasharray: none;
+    }
+
+    & .build-graphic {
+      opacity: 1;
+      filter: none;
+    }
+
+    & .build-wire {
+      display: inline;
+    }
+  }
+
+  .part-lead {
+    fill: none;
+    stroke: #c9c4bd;
+    stroke-linecap: round;
+    stroke-width: 2.5;
+  }
+
+  .part-board {
+    fill: #17452f;
+    stroke: #3b8a62;
+  }
+
+  .part-traces {
+    fill: none;
+    stroke: #d08a4a;
+    stroke-width: 3;
+  }
+
+  .part-pad {
+    fill: #0f0e0d;
+    stroke: #d08a4a;
+    stroke-width: 2;
+  }
+
+  .part-pad-large {
+    fill: #d9d5cf;
+  }
+
+  .part-pointer {
+    fill: none;
+    stroke: var(--pedal-highlight);
+    stroke-linecap: round;
+    stroke-width: 3;
+  }
+
+  .part-contacts {
+    fill: none;
+    stroke: var(--pedal-highlight);
+    stroke-linecap: round;
+    stroke-width: 5;
+  }
+
+  .part-plug,
+  .part-led {
+    fill: var(--pedal-highlight);
+  }
+
+  .part-print,
+  .part-mark {
+    fill: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+
+  .part-print-small {
+    font-size: 7.5px;
+  }
+
+  .part-mark {
+    fill: var(--pedal-text);
+    font-size: 14px;
+  }
+
+  .part-mark-small {
+    font-size: 9px;
+  }
+
+  /* Part details */
+
+  .part-dialog {
+    width: 100%;
+    max-width: 480px;
+    max-height: 92dvh;
+    margin: auto auto 0;
+    padding: 0;
+    overflow-y: auto;
+    background-color: var(--pedal-surface);
+    border: 1px solid var(--pedal-border-strong);
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    color: var(--pedal-text);
+
+    &::backdrop {
+      background-color: rgb(0 0 0 / 65%);
+    }
+  }
+
+  .part-dialog-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px 20px 20px;
+  }
+
+  .part-dialog-close {
+    display: flex;
+    align-items: center;
+    flex: none;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -12px;
+    background: none;
+    border: 0;
+
+    & .icon-cancel {
+      stroke-width: 1.5px;
+    }
+  }
+
+  .part-dialog-graphic {
+    width: 100%;
+    height: 190px;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--pedal-highlight) 16%, var(--pedal-background)),
+      var(--pedal-background) 70%
+    );
+    border-radius: 14px;
+  }
+
+  .part-dialog-properties {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+
+    & > div {
+      display: flex;
+      gap: 16px;
+      justify-content: space-between;
+    }
+
+    & dt {
+      color: var(--pedal-text-muted);
+    }
+
+    & dd {
+      font-weight: 600;
+      text-align: right;
+    }
+  }
+
+  .part-dialog-control {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--pedal-border);
+  }
+
+  .pedal-page .part-dialog-control .pedal-chip {
+    min-height: 44px;
+    border-radius: 22px;
+  }
+
+  .part-dialog-range {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    accent-color: var(--pedal-highlight);
+    cursor: pointer;
+  }
+
+  .part-dialog-result {
+    color: var(--pedal-highlight);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pedal-part-check .icon-check path {
+      transition: stroke-dashoffset 0.3s;
+    }
+
+    .part-animated {
+      transition:
+        transform 0.35s ease-out,
+        opacity 0.35s,
+        fill 0.25s;
+    }
+
+    .build-part-installed .build-graphic {
+      animation: build-drop 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+    }
+
+    .build-part-installed .build-wire {
+      animation: build-wire 0.5s 0.35s backwards;
+    }
+
+    .build-enclosure,
+    .build-inside,
+    .build-board {
+      transition: fill 0.4s;
+    }
+
+    .part-dialog[open] {
+      animation: part-dialog-open 0.3s cubic-bezier(0.3, 0.8, 0.3, 1);
     }
   }
 
@@ -751,5 +1049,25 @@
           color-mix(in srgb, var(--pedal-accent) 70%, transparent);
       }
     }
+  }
+}
+
+@keyframes build-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-70px) scale(1.5);
+  }
+}
+
+@keyframes build-wire {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes part-dialog-open {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
   }
 }
