@@ -1,4 +1,5 @@
-import type { PartId } from "@/config/parts";
+import { BoardPartGraphic } from "@/components/pedals/BoardPartGraphic";
+import type { PartKind } from "@/config/parts";
 
 const RESISTOR_BANDS = [
   ["#7a4a24", "#16130f", "#d13b2e"],
@@ -11,14 +12,25 @@ const CAPACITOR_CODES = ["103", "473", "104"];
 const TRANSISTOR_PINS = ["EBC", "CBE"];
 export const ENCLOSURE_COLORS = ["#24211f", "#8d8f92", "#274b78"];
 
+// From mm to the size of the other drawings.
+const SCALES: Partial<Record<PartKind, number>> = {
+  led: 12,
+  mica: 9,
+  trimmer: 9,
+  header: 2,
+  daisy: 2,
+  momentary: 5,
+  ribbon: 4,
+};
+
 type Props = {
-  id: PartId;
+  kind: PartKind;
   setting: number;
 };
 
 /** Drawing of a part, centered on the origin and roughly 80 units wide. */
-export function PartGraphic({ id, setting }: Props) {
-  switch (id) {
+export function PartGraphic({ kind, setting }: Props) {
+  switch (kind) {
     case "board":
       return (
         <g>
@@ -239,6 +251,12 @@ export function PartGraphic({ id, setting }: Props) {
           <path className="part-pointer" d="M0 -17V-22" />
           <circle className="part-led" cy="4" r="2.5" />
           <circle cy="21" r="6" fill="#c9c4bd" stroke="#6f6861" />
+        </g>
+      );
+    default:
+      return (
+        <g transform={`scale(${SCALES[kind] ?? 6})`}>
+          <BoardPartGraphic kind={kind} setting={setting} index={1} />
         </g>
       );
   }

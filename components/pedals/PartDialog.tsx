@@ -23,7 +23,7 @@ export function PartDialog({
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { control } = part;
-  const choice = control.kind === "choices" ? control.choices[setting] : null;
+  const choice = control?.kind === "choices" ? control.choices[setting] : null;
 
   useEffect(() => {
     const element = dialog.current;
@@ -61,7 +61,7 @@ export function PartDialog({
           viewBox="-70 -42 140 84"
           aria-hidden="true"
         >
-          <PartGraphic id={part.id} setting={setting} />
+          <PartGraphic kind={part.kind} setting={setting} />
         </svg>
         <p className="pedal-text pedal-text-strong">{part.description}</p>
         <dl className="part-dialog-properties">
@@ -72,54 +72,56 @@ export function PartDialog({
             </div>
           ))}
         </dl>
-        <div className="part-dialog-control">
-          <span id="part-dialog-control" className="pedal-label">
-            {control.label}
-          </span>
-          {control.kind === "choices" ? (
-            <div
-              className="pedal-chips"
-              role="group"
-              aria-labelledby="part-dialog-control"
-            >
-              {control.choices.map(({ label }, index) => (
-                <button
-                  key={label}
-                  type="button"
-                  className="pedal-chip"
-                  aria-pressed={index === setting}
-                  onClick={() => onSetting(index)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <input
-              type="range"
-              className="part-dialog-range"
-              min="0"
-              max="100"
-              value={setting}
-              aria-labelledby="part-dialog-control"
-              onChange={(event) => onSetting(event.target.valueAsNumber)}
-            />
-          )}
-          <div aria-live="polite">
-            {choice?.isMistake ? (
-              <div className="pedal-warning">
-                <IconWarning />
-                <span>{choice.result}</span>
+        {control && (
+          <div className="part-dialog-control">
+            <span id="part-dialog-control" className="pedal-label">
+              {control.label}
+            </span>
+            {control.kind === "choices" ? (
+              <div
+                className="pedal-chips"
+                role="group"
+                aria-labelledby="part-dialog-control"
+              >
+                {control.choices.map(({ label }, index) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className="pedal-chip"
+                    aria-pressed={index === setting}
+                    onClick={() => onSetting(index)}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
             ) : (
-              <p className="part-dialog-result">
-                {control.kind === "range"
-                  ? control.result(setting)
-                  : choice?.result}
-              </p>
+              <input
+                type="range"
+                className="part-dialog-range"
+                min="0"
+                max="100"
+                value={setting}
+                aria-labelledby="part-dialog-control"
+                onChange={(event) => onSetting(event.target.valueAsNumber)}
+              />
             )}
+            <div aria-live="polite">
+              {choice?.isMistake ? (
+                <div className="pedal-warning">
+                  <IconWarning />
+                  <span>{choice.result}</span>
+                </div>
+              ) : (
+                <p className="part-dialog-result">
+                  {control.kind === "range"
+                    ? control.result(setting)
+                    : choice?.result}
+                </p>
+              )}
+            </div>
           </div>
-        </div>
+        )}
         <button
           type="button"
           className={
@@ -132,9 +134,12 @@ export function PartDialog({
         >
           {installed ? "Ausbauen" : "Einbauen"}
         </button>
-        <p className="pedal-fine-print">
-          Zum Ausprobieren. Für deinen Bau gelten die Werte aus der Teileliste.
-        </p>
+        {control && (
+          <p className="pedal-fine-print">
+            Zum Ausprobieren. Für deinen Bau gelten die Werte aus der
+            Teileliste.
+          </p>
+        )}
       </div>
     </dialog>
   );

@@ -1,15 +1,10 @@
 import { ENCLOSURE_COLORS, PartGraphic } from "@/components/pedals/PartGraphic";
-import {
-  getSetting,
-  type PartId,
-  type PartSettings,
-  parts,
-} from "@/config/parts";
+import { getSetting, type PartSettings, parts } from "@/config/parts";
 
 type Placement = { x: number; y: number; scale: number; mirrored?: boolean };
 
 // The board and enclosure are drawn to size, around everything else.
-const PLACEMENTS: Partial<Record<PartId, Placement[]>> = {
+const PLACEMENTS: Partial<Record<string, Placement[]>> = {
   potentiometer: [{ x: 150, y: 104, scale: 0.95 }],
   resistors: [
     { x: 103, y: 100, scale: 0.6 },
@@ -30,21 +25,21 @@ const PLACEMENTS: Partial<Record<PartId, Placement[]>> = {
   footswitch: [{ x: 150, y: 286, scale: 0.95 }],
 };
 
-const WIRES: Partial<Record<PartId, string>> = {
+const WIRES: Partial<Record<string, string>> = {
   power: "M143 58V76M157 58V76",
   jacks: "M88 255Q100 250 100 222M212 255Q200 250 200 222",
   footswitch: "M136 262V222M150 262V222M164 262V222",
 };
 
 type Props = {
-  installed: PartId[];
+  installed: string[];
   settings: PartSettings;
-  onOpen: (part: PartId) => void;
+  onOpen: (part: string) => void;
 };
 
 /** View into the pedal. Every part is also reachable from the parts list. */
 export function BuildView({ installed, settings, onOpen }: Props) {
-  const state = (id: PartId) =>
+  const state = (id: string) =>
     installed.includes(id) ? "build-part build-part-installed" : "build-part";
   const enclosure = parts.find(({ id }) => id === "enclosure");
 
@@ -109,7 +104,7 @@ export function BuildView({ installed, settings, onOpen }: Props) {
                 style={{ animationDelay: `${index * 90}ms` }}
               >
                 <PartGraphic
-                  id={part.id}
+                  kind={part.kind}
                   setting={getSetting(part, settings)}
                 />
               </g>

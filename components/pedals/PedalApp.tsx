@@ -9,7 +9,7 @@ import { PaywallScreen } from "@/components/pedals/PaywallScreen";
 import { PedalScreen } from "@/components/pedals/PedalScreen";
 import { ProjectsScreen } from "@/components/pedals/ProjectsScreen";
 import { StepsScreen } from "@/components/pedals/StepsScreen";
-import type { PartId, PartSettings } from "@/config/parts";
+import type { PartSettings } from "@/config/parts";
 import { type Filter, pedals } from "@/config/pedals";
 import { getSteps } from "@/config/steps";
 
@@ -34,7 +34,7 @@ export function PedalApp() {
   const [progress, setProgress] = useState<Record<string, number>>({});
   // Parts that are ticked off and shown in the pedal, by pedal id.
   const [installedParts, setInstalledParts] = useState<
-    Record<string, PartId[]>
+    Record<string, string[]>
   >({});
   const [partSettings, setPartSettings] = useState<
     Record<string, PartSettings>
@@ -71,7 +71,7 @@ export function PedalApp() {
     goToPedal();
   }
 
-  function togglePart(part: PartId) {
+  function togglePart(part: string) {
     setInstalledParts({
       ...installedParts,
       [pedal.id]: installed.includes(part)

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import IconArrowExternal from "@/components/icons/ArrowExternal";
 import { IconWarning } from "@/components/icons/Warning";
 import { BackButton } from "@/components/pedals/BackButton";
+import { BoardCredit } from "@/components/pedals/BoardCredit";
 import { ImageViewer } from "@/components/pedals/ImageViewer";
 import { ProgressBar } from "@/components/pedals/ProgressBar";
 import type { Step } from "@/config/steps";
@@ -46,17 +47,7 @@ export function StepsScreen({
       {image ? (
         <div>
           <ImageViewer key={step} image={image} kind="Platine" />
-          <p className="pedal-caption pedal-license">
-            Bild von Cleveland Music Co.,{" "}
-            <a
-              href="https://creativecommons.org/licenses/by-sa/4.0/deed.de"
-              target="_blank"
-              rel="noreferrer"
-            >
-              CC BY-SA 4.0
-            </a>
-            , verkleinert.
-          </p>
+          <BoardCredit change="verkleinert" />
         </div>
       ) : (
         <div className="pedal-photo pedal-photo-tall">

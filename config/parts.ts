@@ -1,4 +1,4 @@
-export type PartId =
+export type PartKind =
   | "board"
   | "resistors"
   | "capacitors"
@@ -8,7 +8,17 @@ export type PartId =
   | "jacks"
   | "power"
   | "footswitch"
-  | "enclosure";
+  | "enclosure"
+  // Only on the boards in config/boards.ts.
+  | "led"
+  | "mica"
+  | "trimmer"
+  | "toggle"
+  | "header"
+  | "daisy"
+  | "momentary"
+  | "diode"
+  | "ribbon";
 
 type Choice = {
   label: string;
@@ -19,11 +29,12 @@ type Choice = {
 };
 
 export type Part = {
-  id: PartId;
+  id: string;
+  kind: PartKind;
   label: string;
   description: string;
   properties: { label: string; value: string }[];
-  control:
+  control?:
     | { kind: "choices"; label: string; choices: Choice[] }
     | {
         kind: "range";
@@ -38,6 +49,7 @@ export type Part = {
 export const parts: Part[] = [
   {
     id: "board",
+    kind: "board",
     label: "Platine",
     description:
       "Trägt die Bauteile und verbindet sie über Kupferbahnen miteinander.",
@@ -62,6 +74,7 @@ export const parts: Part[] = [
   },
   {
     id: "resistors",
+    kind: "resistors",
     label: "Widerstände (Werte laut Liste)",
     description:
       "Begrenzen den Strom und stellen Spannungen ein. Die Farbringe verraten den Wert.",
@@ -83,6 +96,7 @@ export const parts: Part[] = [
   },
   {
     id: "capacitors",
+    kind: "capacitors",
     label: "Kondensatoren",
     description:
       "Lassen das Tonsignal durch und halten Gleichspannung zurück. Im Signalweg lässt ein größerer Wert mehr Bass durch.",
@@ -102,6 +116,7 @@ export const parts: Part[] = [
   },
   {
     id: "electrolytic",
+    kind: "electrolytic",
     label: "Elko",
     description:
       "Speichert viel Ladung auf kleinem Raum, zum Beispiel um die Versorgung zu glätten.",
@@ -127,6 +142,7 @@ export const parts: Part[] = [
   },
   {
     id: "transistor",
+    kind: "transistor",
     label: "Transistor",
     description:
       "Verstärkt das Signal. Die Beine heißen Emitter (E), Basis (B) und Kollektor (C).",
@@ -152,6 +168,7 @@ export const parts: Part[] = [
   },
   {
     id: "potentiometer",
+    kind: "potentiometer",
     label: "Poti",
     description:
       "Ein einstellbarer Widerstand mit drei Beinen. Daran drehst du später am Pedal.",
@@ -169,6 +186,7 @@ export const parts: Part[] = [
   },
   {
     id: "jacks",
+    kind: "jacks",
     label: "2 Klinkenbuchsen 6,3 mm",
     description:
       "Eine für das Kabel von der Gitarre, eine für das Kabel zum Verstärker.",
@@ -190,6 +208,7 @@ export const parts: Part[] = [
   },
   {
     id: "power",
+    kind: "power",
     label: "DC-Buchse 2,1 mm",
     description: "Hier kommt das 9-V-Netzteil für Effektpedale an.",
     properties: [
@@ -214,6 +233,7 @@ export const parts: Part[] = [
   },
   {
     id: "footswitch",
+    kind: "footswitch",
     label: "Fußschalter 3PDT",
     description:
       "Drei Umschalter in einem. Ein Tritt schaltet Eingang, Ausgang und LED gleichzeitig um.",
@@ -238,6 +258,7 @@ export const parts: Part[] = [
   },
   {
     id: "enclosure",
+    kind: "enclosure",
     label: "Gehäuse 125B",
     description:
       "Aluminiumgehäuse. Mit Masse verbunden schirmt es die Schaltung gegen Brummen ab.",
@@ -258,8 +279,8 @@ export const parts: Part[] = [
 ];
 
 /** Selected choice index, or the percentage of a range, by part. */
-export type PartSettings = Partial<Record<PartId, number>>;
+export type PartSettings = Partial<Record<string, number>>;
 
 export function getSetting({ id, control }: Part, settings: PartSettings) {
-  return settings[id] ?? (control.kind === "range" ? control.initial : 0);
+  return settings[id] ?? (control?.kind === "range" ? control.initial : 0);
 }
