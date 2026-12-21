@@ -1,0 +1,57 @@
+import { IconWarning } from "@/components/icons/Warning";
+import { BackButton } from "@/components/pedals/BackButton";
+import { ProgressBar } from "@/components/pedals/ProgressBar";
+import { steps } from "@/config/pedals";
+
+type Props = {
+  step: number;
+  onPause: () => void;
+  onPrevious: () => void;
+  onNext: () => void;
+};
+
+export function StepsScreen({ step, onPause, onPrevious, onNext }: Props) {
+  const { title, text, warning } = steps[step];
+
+  return (
+    <div className="pedal-screen pedal-screen-compact pedal-screen-steps">
+      <div className="pedal-row">
+        <BackButton icon="close" onClick={onPause}>
+          Pause
+        </BackButton>
+        <span className="pedal-step-count">
+          Schritt {step + 1} von {steps.length}
+        </span>
+      </div>
+      <ProgressBar step={step} />
+      <div className="pedal-photo pedal-photo-tall">
+        Foto: Bauteil auf der Platine
+      </div>
+      <div className="pedal-step">
+        <h1 className="pedal-heading pedal-heading-medium pedal-step-title">
+          {title}
+        </h1>
+        <p className="pedal-step-text">{text}</p>
+      </div>
+      {warning && (
+        <div role="note" className="pedal-warning">
+          <IconWarning />
+          <span>{warning}</span>
+        </div>
+      )}
+      <div className="pedal-step-actions">
+        <button
+          type="button"
+          className="pedal-button-secondary"
+          disabled={step === 0}
+          onClick={onPrevious}
+        >
+          Zurück
+        </button>
+        <button type="button" className="pedal-button-primary" onClick={onNext}>
+          {step === steps.length - 1 ? "Fertig" : "Weiter"}
+        </button>
+      </div>
+    </div>
+  );
+}

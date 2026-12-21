@@ -1,0 +1,88 @@
+import { IconChevronRight } from "@/components/icons/ChevronRight";
+import { IconLock } from "@/components/icons/Lock";
+import { BackButton } from "@/components/pedals/BackButton";
+import type { Section } from "@/components/pedals/PedalApp";
+import { SoundCheck } from "@/components/pedals/SoundCheck";
+import { type Pedal, steps } from "@/config/pedals";
+
+const sections: { id: Section; label: string; description: string }[] = [
+  {
+    id: "schematic",
+    label: "Schaltplan",
+    description: "Zoombar, Bauteile antippen",
+  },
+  {
+    id: "parts",
+    label: "Platine und Teile",
+    description: "Teileliste abhaken, Platine bestellen",
+  },
+  {
+    id: "steps",
+    label: "Lötanleitung",
+    description: `${steps.length} Schritte, ein Schritt pro Seite`,
+  },
+  {
+    id: "tuning",
+    label: "Tuning und Mods",
+    description: "Klang anpassen mit Vorher/Nachher",
+  },
+];
+
+type Props = {
+  pedal: Pedal;
+  locked: boolean;
+  onBack: () => void;
+  onOpen: (section: Section) => void;
+};
+
+export function PedalScreen({ pedal, locked, onBack, onOpen }: Props) {
+  // Build time and part costs are not known yet.
+  const facts = [
+    { label: "Schwierigkeit", value: pedal.level },
+    { label: "Bauzeit", value: "[offen]" },
+    { label: "Teilekosten", value: "[offen]" },
+  ];
+
+  return (
+    <div className="pedal-screen">
+      <BackButton onClick={onBack}>Alle Pedale</BackButton>
+      <div className="pedal-photo">Foto des fertigen Pedals</div>
+      <div className="pedal-intro pedal-intro-loose">
+        <h1 className="pedal-heading">{pedal.name}</h1>
+        <p className="pedal-text pedal-text-strong">{pedal.blurb}</p>
+      </div>
+      <dl className="pedal-facts">
+        {facts.map(({ label, value }) => (
+          <div key={label} className="pedal-card pedal-fact">
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <SoundCheck />
+      <div className="pedal-sections">
+        <h2 className="pedal-heading-small">Bauen</h2>
+        {sections.map(({ id, label, description }) => (
+          <button
+            key={id}
+            type="button"
+            className="pedal-card pedal-section"
+            onClick={() => onOpen(id)}
+          >
+            <span className="pedal-section-body">
+              <span className="pedal-label">{label}</span>
+              <span className="pedal-caption">{description}</span>
+            </span>
+            {locked && (
+              <span className="pedal-badge pedal-badge-tall">
+                <IconLock />
+                Abo
+              </span>
+            )}
+            <IconChevronRight />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

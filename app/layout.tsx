@@ -12,6 +12,7 @@ import { IconCancel } from "@/components/icons/Cancel";
 import { IconMenu } from "@/components/icons/Menu";
 import { NavLink } from "@/components/NavLink";
 import { PopoverTarget } from "@/components/PopoverTarget";
+import { SiteHeader } from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
   title: {
@@ -50,7 +51,7 @@ export default function RootLayout({ children }: Props) {
         />
       </head>
       <body className="layout">
-        <header className="header">
+        <SiteHeader>
           <Link href="/">
             <Image
               src={LogoLight}
@@ -121,7 +122,7 @@ export default function RootLayout({ children }: Props) {
               </svg>
             </a>
           </div>
-        </header>
+        </SiteHeader>
         {children}
       </body>
     </html>
