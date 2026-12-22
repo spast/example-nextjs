@@ -1,4 +1,5 @@
 import { CLEVELAND, type Schematic } from "@/config/circuits";
+import { FLASHER_URL } from "@/config/programs";
 
 export type Step = {
   title: string;
@@ -192,10 +193,10 @@ const stepsByPedal: Partial<Record<string, Step[]>> = {
     },
     {
       title: "Effekt aufspielen",
-      text: "Verbinde das Daisy-Modul per USB mit dem Computer, bevor du es einsteckst. Lade ein fertiges Programm herunter und übertrage es im Browser mit dem Daisy Web Programmer. Ohne Programm bleibt das Pedal stumm.",
+      text: "Verbinde das Daisy-Modul per USB mit dem Computer, bevor du es einsteckst. Such dir im Menü des Pedals unter „Programme“ einen Effekt aus und spiele ihn mit dem Hothouse Flasher auf. Das geht nur mit Chrome oder Edge am Computer. Ohne Programm bleibt das Pedal stumm.",
       link: {
-        label: "Fertige Programme auf GitHub",
-        href: "https://github.com/clevelandmusicco/HothouseExamples/releases",
+        label: "Hothouse Flasher öffnen",
+        href: FLASHER_URL,
       },
     },
     {

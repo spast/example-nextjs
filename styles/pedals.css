@@ -1063,6 +1063,133 @@
     text-align: right;
   }
 
+  /* Programs */
+
+  .pedal-page .program-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    text-align: left;
+
+    & > .icon {
+      flex: none;
+      transform: rotate(90deg);
+    }
+
+    &[aria-expanded="true"] > .icon {
+      transform: rotate(-90deg);
+    }
+  }
+
+  .program-title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .program-installed {
+    border-color: var(--pedal-highlight);
+  }
+
+  /* Laid out like the controls on the pedal. */
+  .program-panel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 8px;
+    margin: 0;
+    padding: 14px 8px;
+    background-color: var(--pedal-surface-muted);
+    border-radius: 12px;
+    font-size: 13px;
+    hyphenate-limit-chars: 8 4 4;
+    hyphens: auto;
+    list-style: none;
+    overflow-wrap: break-word;
+    text-align: center;
+
+    & > li {
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      gap: 4px;
+    }
+  }
+
+  .program-control-name {
+    font-weight: 600;
+  }
+
+  .program-unused {
+    color: var(--pedal-text-muted);
+  }
+
+  .program-hint {
+    color: var(--pedal-text-muted);
+    font-size: 12px;
+  }
+
+  .program-knob {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background-color: var(--pedal-background);
+    border: 2px solid var(--pedal-highlight);
+    border-radius: 50%;
+    font-weight: 600;
+
+    .program-unused > & {
+      border-color: var(--pedal-border-strong);
+      font-weight: 400;
+    }
+  }
+
+  .program-positions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    margin: 0;
+
+    & > div {
+      padding: 4px;
+      background-color: var(--pedal-background);
+      border-radius: 6px;
+    }
+
+    & dt {
+      color: var(--pedal-text-muted);
+      font-size: 11px;
+    }
+
+    & dd {
+      margin: 0;
+    }
+  }
+
+  .program-panel > .program-footswitches {
+    display: grid;
+    align-items: start;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .program-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding-left: 20px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
   /* Mods */
 
   .mod-list {

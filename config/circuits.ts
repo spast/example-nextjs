@@ -729,7 +729,7 @@ export const circuits: Partial<Record<string, Circuit>> = {
       {
         label: "Weiteres",
         items: [
-          "1 × Electrosmith Daisy Seed",
+          "1 × Electrosmith Daisy Seed (65 MB)",
           "3 Kippschalter Ein-Aus-Ein",
           "2 Fußtaster",
           "2 Stereo-Klinkenbuchsen",

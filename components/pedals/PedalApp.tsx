@@ -8,12 +8,14 @@ import { ModsScreen } from "@/components/pedals/ModsScreen";
 import { PartsScreen } from "@/components/pedals/PartsScreen";
 import { PaywallScreen } from "@/components/pedals/PaywallScreen";
 import { PedalScreen } from "@/components/pedals/PedalScreen";
+import { ProgramsScreen } from "@/components/pedals/ProgramsScreen";
 import { ProjectsScreen } from "@/components/pedals/ProjectsScreen";
 import { SimulationScreen } from "@/components/pedals/SimulationScreen";
 import { StepsScreen } from "@/components/pedals/StepsScreen";
 import { getMods, modOptions, type ModSelection } from "@/config/mods";
 import type { PartSettings } from "@/config/parts";
 import { type Filter, type Pedal, pedals } from "@/config/pedals";
+import { getPrograms } from "@/config/programs";
 import { getSteps } from "@/config/steps";
 import { loadBuilds, STORAGE_KEY, saveBuilds } from "@/lib/saved-builds";
 
@@ -24,7 +26,13 @@ const tabs = [
 ] as const;
 
 /** Parts of a pedal's build guide. Locked without a subscription. */
-export type Section = "schematic" | "simulation" | "parts" | "steps" | "tuning";
+export type Section =
+  | "schematic"
+  | "simulation"
+  | "parts"
+  | "steps"
+  | "programs"
+  | "tuning";
 
 type Screen = (typeof tabs)[number]["screen"] | Section | "pedal" | "paywall";
 
@@ -49,6 +57,8 @@ export function PedalApp() {
   const [modSelections, setModSelections] = useState<
     Record<string, ModSelection>
   >({});
+  // Id of the program that runs on the pedal, by pedal id.
+  const [programs, setPrograms] = useState<Record<string, string>>({});
   // The server does not know what is saved, so it is loaded afterwards.
   const [loaded, setLoaded] = useState(false);
   const [saved, setSaved] = useState(true);
@@ -61,6 +71,7 @@ export function PedalApp() {
         setInstalledParts(builds.installedParts);
         setPartSettings(builds.partSettings);
         setModSelections(builds.modSelections);
+        setPrograms(builds.programs);
       }
       setLoaded(true);
     }
@@ -76,9 +87,15 @@ export function PedalApp() {
   useEffect(() => {
     if (!loaded) return;
     setSaved(
-      saveBuilds({ progress, installedParts, partSettings, modSelections }),
+      saveBuilds({
+        progress,
+        installedParts,
+        partSettings,
+        modSelections,
+        programs,
+      }),
     );
-  }, [loaded, progress, installedParts, partSettings, modSelections]);
+  }, [loaded, progress, installedParts, partSettings, modSelections, programs]);
 
   const pedal = pedals.find(({ id }) => id === pedalId) ?? pedals[0];
   const isLocked = ({ free }: Pedal) => !free && !subscribed;
@@ -182,6 +199,18 @@ export function PedalApp() {
         )}
         {screen === "simulation" && (
           <SimulationScreen pedal={pedal} mods={mods} onBack={goToPedal} />
+        )}
+        {screen === "programs" && (
+          <ProgramsScreen
+            pedal={pedal}
+            programs={getPrograms(pedal.id)}
+            installed={programs[pedal.id]}
+            onInstalled={(program) => {
+              const { [pedal.id]: _, ...rest } = programs;
+              setPrograms(program ? { ...rest, [pedal.id]: program } : rest);
+            }}
+            onBack={goToPedal}
+          />
         )}
         {screen === "tuning" && modOptions[pedal.id] ? (
           <ModsScreen

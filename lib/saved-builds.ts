@@ -2,6 +2,7 @@ import { boards } from "@/config/boards";
 import { type ModSelection, modOptions } from "@/config/mods";
 import { type PartSettings, parts as generalParts } from "@/config/parts";
 import { pedals } from "@/config/pedals";
+import { getPrograms } from "@/config/programs";
 import { getSteps } from "@/config/steps";
 
 /** What someone did so far, each by pedal id. */
@@ -12,6 +13,8 @@ export type Builds = {
   installedParts: Record<string, string[]>;
   partSettings: Record<string, PartSettings>;
   modSelections: Record<string, ModSelection>;
+  /** Id of the program that runs on the pedal. */
+  programs: Record<string, string>;
 };
 
 // Increase the number if the format changes.
@@ -45,6 +48,7 @@ function cleanBuilds(saved: unknown): Builds {
     installedParts: {},
     partSettings: {},
     modSelections: {},
+    programs: {},
   };
   const source = toRecord(saved);
   for (const { id } of pedals) {
@@ -79,6 +83,12 @@ function cleanBuilds(saved: unknown): Builds {
         return mod ? [[option, mod.label]] : [];
       }),
     );
+
+    const installedProgram = toRecord(source.programs)[id];
+    const program = getPrograms(id).find(
+      (other) => other.id === installedProgram,
+    );
+    if (program) builds.programs[id] = program.id;
   }
   return builds;
 }

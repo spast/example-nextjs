@@ -5,6 +5,7 @@ import { highlight } from "@/components/pedals/highlight";
 import type { Section } from "@/components/pedals/PedalApp";
 import { SoundCheck } from "@/components/pedals/SoundCheck";
 import type { Pedal } from "@/config/pedals";
+import { getPrograms } from "@/config/programs";
 import { simulations } from "@/config/simulations";
 import { getSteps } from "@/config/steps";
 
@@ -35,6 +36,11 @@ const sections: {
       `${getSteps(id).length} Schritte, ein Schritt pro Seite`,
   },
   {
+    id: "programs",
+    label: "Programme",
+    description: "Effekt aussuchen, Regler nachschlagen",
+  },
+  {
     id: "tuning",
     label: "Tuning und Mods",
     description: "Klang anpassen mit Vorher/Nachher",
@@ -57,7 +63,9 @@ export function PedalScreen({ pedal, locked, onBack, onOpen }: Props) {
   ];
 
   const visibleSections = sections.filter(
-    ({ id }) => id !== "simulation" || simulations[pedal.id],
+    ({ id }) =>
+      (id !== "simulation" || simulations[pedal.id]) &&
+      (id !== "programs" || getPrograms(pedal.id).length > 0),
   );
 
   return (

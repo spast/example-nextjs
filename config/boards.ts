@@ -568,6 +568,7 @@ export const boards: Partial<Record<string, Board>> = {
           "Das Rechenmodul. Auf ihm läuft das Programm, das den Effekt erzeugt.",
         properties: [
           { label: "Pin 1", value: "An die Markierung 1" },
+          { label: "Speicher", value: "65 MB, 1 MB reicht oft nicht" },
           { label: "Programm", value: "Über USB aufspielen" },
         ],
         control: {

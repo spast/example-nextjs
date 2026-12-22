@@ -41,7 +41,7 @@ export function ProjectsScreen({ progress, saved, onResume }: Props) {
       )}
       <p className="pedal-caption">
         {saved
-          ? "Fortschritt, Teile und Umbauten werden nur in diesem Browser gespeichert. Löschst du die Browserdaten, sind sie weg."
+          ? "Fortschritt, Teile, Umbauten und Programme werden nur in diesem Browser gespeichert. Löschst du die Browserdaten, sind sie weg."
           : "Dein Browser erlaubt kein Speichern. Beim Neuladen geht dein Fortschritt verloren."}
       </p>
     </div>

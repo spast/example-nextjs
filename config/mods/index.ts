@@ -582,7 +582,7 @@ export const complaints: Partial<Record<string, Complaint[]>> = {
     {
       label: "Effekt gefällt mir nicht",
       advice:
-        "Den Effekt macht das Programm auf dem Daisy Seed. Spiele ein anderes auf, dafür musst du nichts löten. Wie das geht, steht in der Lötanleitung unter „Effekt aufspielen“.",
+        "Den Effekt macht das Programm auf dem Daisy Seed. Such dir unter „Programme“ ein anderes aus. Dafür musst du nichts löten.",
       suggestions: [],
     },
   ],
