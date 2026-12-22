@@ -7,7 +7,7 @@ type Props = {
 
 /** Offers the changed parts list if the mods affect it. */
 export function BomDownload({ pedalId, mods }: Props) {
-  if (!mods.some(({ bomRow }) => bomRow)) {
+  if (!mods.some(({ order }) => order)) {
     return (
       <p className="pedal-caption">
         Die Stückliste für die Platine bleibt gleich.

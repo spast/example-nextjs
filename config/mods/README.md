@@ -1,11 +1,14 @@
 # Parts lists for mods
 
-`mosfet-overdrive-bom.json` is derived from
-`the-heights/fabrication/BOM.csv` by
+The `.json` files in this directory are derived from the parts lists by
 [Cleveland Music Co.](https://github.com/clevelandmusicco/open-source-pedals)
 (commit d128145) and licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not under the
 Apache-2.0 license of this repository. The same license applies to the changed
 versions that the app creates.
+
+- `double-overdrive-bom.json`: `superior/fabrication/BOM.csv`
+- `four-stage-fuzz-bom.json`: `the-why/fabrication/BOM_gilmour.csv`
+- `mosfet-overdrive-bom.json`: `the-heights/fabrication/BOM.csv`
 
 Changes: converted from CSV to JSON, without the part numbers. The app replaces the rows of modded parts.

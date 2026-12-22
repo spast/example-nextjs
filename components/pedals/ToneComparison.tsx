@@ -34,9 +34,10 @@ type Props = {
 };
 
 export function ToneComparison({ simulation, mods }: Props) {
-  const { load, knobs } = simulation;
+  const { load, knobs, switches } = simulation;
   const [circuit, setCircuit] = useState<SimulatedCircuit | null>(null);
   const [turns, setTurns] = useState<Record<string, number>>({});
+  const [choices, setChoices] = useState<Record<string, number>>({});
   const [volts, setVolts] = useState(VOLUMES[1].volts);
   const [comparison, setComparison] = useState<Comparison | null>(null);
   const [status, setStatus] = useState<"busy" | "ready" | "failed">("busy");
@@ -51,7 +52,12 @@ export function ToneComparison({ simulation, mods }: Props) {
         turnToShare(turns[element] ?? start, taper) / 100,
       ]),
     ),
-    switches: {},
+    switches: Object.fromEntries(
+      switches.map(({ element, choices: options }) => [
+        element,
+        options[choices[element] ?? 0].pin,
+      ]),
+    ),
     amplitude: volts,
   });
 
@@ -162,6 +168,15 @@ export function ToneComparison({ simulation, mods }: Props) {
           label={label}
           value={turns[element] ?? start}
           onChange={(value) => setTurns({ ...turns, [element]: value })}
+        />
+      ))}
+      {switches.map(({ element, label, choices: options }) => (
+        <ChipGroup
+          key={element}
+          label={label}
+          options={options.map((option) => option.label)}
+          selected={choices[element] ?? 0}
+          onSelect={(index) => setChoices({ ...choices, [element]: index })}
         />
       ))}
       <ChipGroup

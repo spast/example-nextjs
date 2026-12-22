@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { BackButton } from "@/components/pedals/BackButton";
 import { BomDownload } from "@/components/pedals/BomDownload";
 import { highlight } from "@/components/pedals/highlight";
@@ -7,6 +7,7 @@ import { ChipGroup } from "@/components/pedals/SimulationControls";
 import { ToneComparison } from "@/components/pedals/ToneComparison";
 import {
   complaints as allComplaints,
+  getMods,
   type Mod,
   type ModOption,
   type ModSelection,
@@ -27,17 +28,26 @@ type Props = {
 
 export function ModsScreen({
   pedal,
-  options,
+  options: allOptions,
   selection,
   mods,
   onSelection,
   onBack,
 }: Props) {
   const [answer, setAnswer] = useState<string | null>(null);
-  const complaints = allComplaints[pedal.id] ?? [];
+  const [circuit, setCircuit] = useState(0);
+  const views = simulations[pedal.id] ?? [];
+  const isShown = (item: { circuit?: number }) =>
+    (item.circuit ?? 0) === circuit;
+  const options = allOptions.filter(isShown);
+  // The comparison restarts when they change, so they are kept.
+  const circuitMods = useMemo(
+    () => getMods(pedal.id, selection, circuit),
+    [pedal.id, selection, circuit],
+  );
+  const complaints = (allComplaints[pedal.id] ?? []).filter(isShown);
   const complaint = complaints.find(({ label }) => label === answer);
   const answers = [...complaints.map(({ label }) => label), EVERYTHING];
-  const simulation = simulations[pedal.id]?.[0];
   const cards: { option: ModOption; effect?: string; suggested?: string }[] =
     answer === EVERYTHING
       ? options.map((option) => ({ option }))
@@ -56,6 +66,17 @@ export function ModsScreen({
           Probiere Umbauten hier aus, bevor du bestellst.
         </p>
       </div>
+      {views.length > 1 && (
+        <ChipGroup
+          label="Welcher Teil?"
+          options={views.map(({ label }) => label)}
+          selected={circuit}
+          onSelect={(index) => {
+            setCircuit(index);
+            setAnswer(null);
+          }}
+        />
+      )}
       <section className="pedal-card simulation-card">
         <ChipGroup
           label="Was stört dich am Klang?"
@@ -95,7 +116,11 @@ export function ModsScreen({
           </section>
         );
       })}
-      {simulation && <ToneComparison simulation={simulation} mods={mods} />}
+      <ToneComparison
+        key={circuit}
+        simulation={views[circuit]}
+        mods={circuitMods}
+      />
       <ModList mods={mods}>
         <BomDownload pedalId={pedal.id} mods={mods} />
         <button
