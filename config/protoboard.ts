@@ -68,12 +68,21 @@ export const partOptions: PartOption[] = [
   },
   {
     type: "npn",
-    label: "Transistor",
+    label: "NPN-Transistor",
     values: ["2N3904"],
     initial: "2N3904",
     legs: ["E", "B", "C"],
     isRigid: true,
     hint: "Von links: Emitter, Basis, Kollektor. Die flache Seite zeigt zu dir.",
+  },
+  {
+    type: "pnp",
+    label: "PNP-Transistor",
+    values: ["2N3906"],
+    initial: "2N3906",
+    legs: ["E", "B", "C"],
+    isRigid: true,
+    hint: "Von links: Emitter, Basis, Kollektor. Umgekehrt wie beim NPN gehört der Emitter Richtung Plus.",
   },
   {
     type: "njf",
@@ -83,6 +92,24 @@ export const partOptions: PartOption[] = [
     legs: ["D", "S", "G"],
     isRigid: true,
     hint: "Von links: Drain, Source, Gate. Die flache Seite zeigt zu dir.",
+  },
+  {
+    type: "nmos",
+    label: "MOSFET",
+    values: ["2N7000"],
+    initial: "2N7000",
+    legs: ["S", "G", "D"],
+    isRigid: true,
+    hint: "N-Kanal. Von links: Source, Gate, Drain. Die flache Seite zeigt zu dir. Fass vorher etwas Geerdetes an, er ist empfindlich gegen statische Aufladung.",
+  },
+  {
+    type: "switch",
+    label: "Schalter",
+    values: ["SPDT"],
+    initial: "SPDT",
+    legs: ["1", "2", "3"],
+    isRigid: true,
+    hint: "Schiebeschalter mit drei Beinen. Links verbindet er Bein 1 und 2, rechts Bein 2 und 3.",
   },
   {
     type: "opamp",
@@ -97,7 +124,11 @@ export const partOptions: PartOption[] = [
 
 export const POT_VALUES = [1e3, 5e3, 1e4, 2.5e4, 5e4, 1e5, 2.5e5, 5e5, 1e6];
 
-const NAMES: Record<string, string> = { SM5817: "1N5817", led: "LED, rot" };
+const NAMES: Record<string, string> = {
+  SM5817: "1N5817",
+  led: "LED, rot",
+  SPDT: "Ein/Ein (SPDT)",
+};
 
 export function formatValue(type: PartType | "pot", value: number | string) {
   if (typeof value === "string") return NAMES[value] ?? value;

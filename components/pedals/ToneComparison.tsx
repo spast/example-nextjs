@@ -73,7 +73,7 @@ export function ToneComparison<Circuit extends Netlist>({
     switches: Object.fromEntries(
       switches.map(({ element, choices: options }) => [
         element,
-        options[choices[element] ?? 0].pin,
+        (options[choices[element]] ?? options[0]).pin,
       ]),
     ),
     amplitude: volts,

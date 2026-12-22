@@ -35,6 +35,10 @@ const TAPERS = [
   { taper: "B", label: "Linear (B)" },
   { taper: "A", label: "Logarithmisch (A)" },
 ] as const;
+const SWITCH_CHOICES = [
+  { label: "Links", pin: 1 },
+  { label: "Rechts", pin: 3 },
+];
 const MAX_UNDO = 50;
 
 type Props = {
@@ -176,7 +180,7 @@ export function DesignScreen({
           ? node === undefined
             ? "nicht verbunden"
             : "erst messbar, wenn die Schaltung fertig ist"
-          : `${volts.toLocaleString("de-DE", { maximumFractionDigits: 2 })} V, ohne Signal und mit Reglern auf der Mitte`
+          : `${volts.toLocaleString("de-DE", { maximumFractionDigits: 2 })} V, ohne Signal, Regler auf der Mitte${circuit.switches.length > 0 ? ", Schalter links" : ""}`
       }.`,
     );
   }
@@ -322,7 +326,7 @@ export function DesignScreen({
             />
           )}
           <div className="design-actions">
-            {["electrolytic", "diode", "npn", "njf"].includes(
+            {["electrolytic", "diode", "npn", "pnp", "njf", "nmos"].includes(
               selected.type,
             ) && (
               <button
@@ -429,7 +433,11 @@ export function DesignScreen({
             label: `Poti ${index + 1}`,
             taper: pots[index].taper,
           }))}
-          switches={[]}
+          switches={circuit.switches.map((element) => ({
+            element,
+            label: `Schalter ${element}`,
+            choices: SWITCH_CHOICES,
+          }))}
         />
       )}
 

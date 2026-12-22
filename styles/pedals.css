@@ -1275,6 +1275,15 @@
     fill: #2a2725;
   }
 
+  .breadboard-switch {
+    fill: #b9c6d8;
+    stroke: #5b6675;
+  }
+
+  .breadboard-lever {
+    fill: #16130f;
+  }
+
   .breadboard-notch {
     fill: #6f6861;
   }

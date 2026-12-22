@@ -264,7 +264,33 @@ function PartShape({ part, ends, name }: PartShapeProps) {
       </g>
     );
   }
-  if (type === "npn" || type === "njf") {
+  if (type === "switch") {
+    return (
+      <g>
+        <Legs ends={ends} />
+        <rect
+          className="breadboard-switch"
+          x={first.x - 5}
+          y={first.y - 5}
+          width="30"
+          height="10"
+          rx="1.5"
+        />
+        <rect
+          className="breadboard-lever"
+          x={first.x - 2}
+          y={first.y - 2.5}
+          width="9"
+          height="5"
+          rx="1"
+        />
+        <text className="breadboard-name" x={first.x + 16} y={first.y + 2}>
+          {name}
+        </text>
+      </g>
+    );
+  }
+  if (["npn", "pnp", "njf", "nmos"].includes(type)) {
     const middle = second;
     const third = ends[2];
     // The flat side is at the back if the legs are the other way round.

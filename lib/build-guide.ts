@@ -101,9 +101,10 @@ export function listParts(design: Design): ListItem[] {
 export function createSteps(design: Design): GuideStep[] {
   const { parts, pots } = design;
   const names = partNames(parts);
-  const order = "opamp,npn,njf,resistor,diode,capacitor,electrolytic".split(
-    ",",
-  );
+  const order =
+    "opamp,npn,pnp,njf,nmos,switch,resistor,diode,capacitor,electrolytic".split(
+      ",",
+    );
   const placed = parts
     .filter(({ type }) => type !== "wire")
     .sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
@@ -177,10 +178,14 @@ function placingHint({ type, value, legs }: PlacedPart) {
     case "opamp":
       return "Die Kerbe zeigt nach links. Bein 1 ist unten links, der Chip sitzt über der Mittelrinne.";
     case "npn":
-    case "njf": {
+    case "pnp":
+    case "njf":
+    case "nmos": {
       const [first, , last] = legs.map((leg) => parseHole(leg)?.column ?? 0);
       return `Die flache Seite zeigt ${first < last ? "zu dir" : "von dir weg"}. Vergleiche die Beine mit dem Datenblatt.`;
     }
+    case "switch":
+      return "Er passt in beide Richtungen, dann sind nur die Stellungen vertauscht.";
     case "electrolytic":
       return "Das lange Bein ist Plus, der Streifen am Gehäuse zeigt Minus.";
     case "diode":
@@ -229,12 +234,12 @@ export function explain(design: Design) {
     all
       .filter(({ part }) => part?.type === type)
       .flatMap(({ nets }) => legs.map((leg) => nets[leg]));
-  const bases = nodesOf("npn", 1);
-  const emitters = nodesOf("npn", 0);
-  const collectors = nodesOf("npn", 2);
-  const gates = nodesOf("njf", 2);
-  const sources = nodesOf("njf", 1);
-  const drains = nodesOf("njf", 0);
+  const bases = [...nodesOf("npn", 1), ...nodesOf("pnp", 1)];
+  const emitters = [...nodesOf("npn", 0), ...nodesOf("pnp", 0)];
+  const collectors = [...nodesOf("npn", 2), ...nodesOf("pnp", 2)];
+  const gates = [...nodesOf("njf", 2), ...nodesOf("nmos", 1)];
+  const sources = [...nodesOf("njf", 1), ...nodesOf("nmos", 0)];
+  const drains = [...nodesOf("njf", 0), ...nodesOf("nmos", 2)];
   // Output, minus and plus of both halves of every chip.
   const halves = all
     .filter(({ part }) => part?.type === "opamp")
@@ -248,6 +253,16 @@ export function explain(design: Design) {
         out !== minus && nets.includes(out) && nets.includes(minus),
     );
   const isMinus = (node: number) => halves.some(([, minus]) => minus === node);
+
+  /** The net itself and those that a switch can connect to it. */
+  const reach = (node: number) => [
+    node,
+    ...all
+      .filter(
+        ({ part, nets }) => part?.type === "switch" && nets.includes(node),
+      )
+      .flatMap(({ nets }) => nets),
+  ];
 
   function describe({ part, nets }: Nets): string {
     if (!part) {
@@ -276,9 +291,19 @@ export function explain(design: Design) {
           : "Verstärkt den Unterschied zwischen seinen Plus- und Minus-Eingängen.";
       }
       case "npn":
-        return supplies.has(nets[2])
+      case "pnp":
+        return isFixed(nets[2])
           ? "Gibt das Signal am Emitter kräftiger weiter, aber nicht lauter."
           : "Verstärkt: Ein kleiner Strom an der Basis steuert einen großen am Kollektor.";
+      case "switch":
+        return "Schaltet zwischen zwei Verbindungen um, oder eine an und aus.";
+      case "nmos":
+        if (nets[1] === nets[2]) {
+          return "Gate und Drain sind verbunden, so arbeitet er wie eine Diode.";
+        }
+        return isFixed(nets[2])
+          ? "Gibt das Signal an der Source kräftiger weiter, aber nicht lauter."
+          : "Verstärkt: Die Spannung am Gate steuert den Strom von Drain nach Source, fast ohne die Gitarre zu belasten.";
       case "njf":
         return "Die Spannung am Gate steuert den Strom von Drain nach Source.";
       case "diode":
@@ -287,7 +312,7 @@ export function explain(design: Design) {
         if (isFeedback(nets)) {
           return "Begrenzt die Verstärkung bei lauten Tönen. So verzerrt es weicher.";
         }
-        return toGround && !isBetweenRails
+        return !isBetweenRails && nets.flatMap(reach).includes(ground)
           ? "Leitet zu hohe Spannung nach GND. Das kappt die Spitzen und verzerrt."
           : "Lässt Strom nur in eine Richtung durch.";
       case "resistor":
@@ -304,10 +329,16 @@ export function explain(design: Design) {
             return `Hält den Eingang des Op-Amps in Ruhe auf ${volts || "0 V"}.`;
           }
         }
-        if (supply !== undefined && [...collectors, ...drains].includes(free)) {
+        if (
+          (toGround || supply !== undefined) &&
+          [...collectors, ...drains].includes(free)
+        ) {
           return "Hier entsteht aus dem Strom des Transistors das verstärkte Signal.";
         }
-        if (toGround && [...emitters, ...sources].includes(free)) {
+        if (
+          (toGround || supply !== undefined) &&
+          [...emitters, ...sources].includes(free)
+        ) {
           return "Stellt den Ruhestrom des Transistors ein und bremst die Verstärkung.";
         }
         if (nets.some(isMinus))
@@ -321,22 +352,28 @@ export function explain(design: Design) {
         if (isBetweenRails) return "Glättet die Versorgung, gegen Brummen.";
         if (isFeedback(nets))
           return "Nimmt hohe Töne zurück und macht den Klang weicher.";
-        const touches = (node: number) => nets.includes(node);
-        if (toGround) {
-          if ([...emitters, ...sources].includes(free)) {
+        // For tones, the supply is the same as ground.
+        const isShunt = (node: number) => reach(node).some(isFixed);
+        const signal = isShunt(a) ? b : a;
+        if (isShunt(a) || isShunt(b)) {
+          if (
+            reach(signal).some((node) =>
+              [...emitters, ...sources].includes(node),
+            )
+          ) {
             return "Überbrückt den Widerstand für Töne. Das macht den Transistor lauter.";
           }
           const isGainLeg = all.some(
             (other) =>
               (!other.part || other.part.type === "resistor") &&
-              other.nets.includes(free) &&
+              other.nets.includes(signal) &&
               other.nets.some(isMinus),
           );
           return isGainLeg
             ? "Lässt den Op-Amp nur Töne verstärken, keine Gleichspannung. Der Wert bestimmt den Bass mit."
-            : "Leitet hohe Töne nach GND. Je größer, desto dunkler der Klang.";
+            : "Leitet hohe Töne ab. Je größer, desto dunkler der Klang.";
         }
-        if (touches(input))
+        if (nets.includes(input))
           return "Lässt den Ton herein und hält Gleichspannung draußen.";
         return "Lässt den Ton durch und sperrt Gleichspannung.";
       }
@@ -355,6 +392,11 @@ export function explain(design: Design) {
           minus === from || plus === from ? [out] : [],
         );
       case "npn":
+      case "pnp":
+        return from === nets[1] ? [nets[2], nets[0]] : [];
+      case "switch":
+        return from === nets[1] ? [nets[0], nets[2]] : [nets[1]];
+      case "nmos":
         return from === nets[1] ? [nets[2], nets[0]] : [];
       case "njf":
         return from === nets[2] ? [nets[0], nets[1]] : [];

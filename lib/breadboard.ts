@@ -51,7 +51,10 @@ export type PartType =
   | "electrolytic"
   | "diode"
   | "npn"
+  | "pnp"
   | "njf"
+  | "nmos"
+  | "switch"
   | "opamp";
 
 /**
@@ -160,7 +163,10 @@ const PREFIXES: Record<PartType, string> = {
   electrolytic: "C",
   diode: "D",
   npn: "Q",
+  pnp: "Q",
   njf: "Q",
+  nmos: "Q",
+  switch: "S",
   opamp: "IC",
 };
 
@@ -186,8 +192,14 @@ const ELEMENTS: Record<
   diode: { type: "diode", watts: 0.3 },
   // From E, B, C on the 2N3904 to C, B, E.
   npn: { type: "npn", order: [2, 1, 0], watts: 0.6 },
+  // Same for the 2N3906.
+  pnp: { type: "pnp", order: [2, 1, 0], watts: 0.6 },
   // From D, S, G on the 2N5457 to D, G, S.
   njf: { type: "njf", order: [0, 2, 1], watts: 0.3 },
+  // From S, G, D on the 2N7000 to D, G, S.
+  nmos: { type: "nmos", order: [2, 1, 0], watts: 0.35 },
+  // At 0.3 A, the limit of small slide switches.
+  switch: { type: "switch", watts: 0.009 },
   opamp: { type: "opamp", watts: 0.6 },
 };
 const LED_WATTS = 0.06;
@@ -206,6 +218,8 @@ export type Circuit = {
   netlist: Netlist;
   /** Pots with at least two connected legs. */
   pots: number[];
+  /** Names of the switches. */
+  switches: string[];
   problems: Problem[];
   /** Node index by strip or terminal. */
   nodes: Map<string, number>;
@@ -292,7 +306,12 @@ export function buildCircuit({
     const loose = nets.flatMap((net, index) =>
       legCounts.get(net) === 1 && !fixed.has(net) ? [index + 1] : [],
     );
-    if (loose.length > 0) {
+    if (type === "switch") {
+      // An unused outer leg turns it into a simple on-off switch.
+      if (loose.includes(2) || loose.length > 1) {
+        warn(`${name} schaltet nichts: Verbinde Bein 2 und ein äußeres Bein.`);
+      }
+    } else if (loose.length > 0) {
       warn(
         `${name}: Bein ${loose.join(", ")} ${loose.length > 1 ? "sind" : "ist"} mit nichts verbunden.`,
       );
@@ -365,21 +384,31 @@ export function buildCircuit({
     const index = nodes.get(root(stripOf(leg)));
     if (index !== undefined) nodes.set(stripOf(leg), index);
   }
-  return { netlist, pots: usedPots, problems, nodes };
+  const switches = elements.flatMap((element) =>
+    element.type === "switch" ? [element.name] : [],
+  );
+  return { netlist, pots: usedPots, switches, problems, nodes };
 }
 
-/** Checks a circuit without errors at rest, with the pots at both ends. */
-export function checkAtRest({ netlist, pots }: Circuit, parts: PlacedPart[]) {
+/** Checks a circuit without errors at rest, in the outer positions. */
+export function checkAtRest(
+  { netlist, pots, switches }: Circuit,
+  parts: PlacedPart[],
+) {
   const problems = new Map<string, Problem>();
   let voltages: number[] = [];
   const names = partNames(parts);
   const byName = new Map(parts.map((part) => [names.get(part.id), part]));
   try {
-    // The middle comes last, because its voltages are shown.
-    for (const share of [0, 1, 0.5]) {
+    // All switches to the right and to the left, each with all pots. The
+    // voltages of the last positions are shown.
+    const positions = (switches.length > 0 ? [3, 1] : [1]).flatMap((pin) =>
+      [0, 1, 0.5].map((share) => ({ pin, share })),
+    );
+    for (const { pin: contact, share } of positions) {
       const simulator = new CircuitSimulator(netlist, {
         pots: Object.fromEntries(pots.map((pot) => [`P${pot + 1}`, share])),
-        switches: {},
+        switches: Object.fromEntries(switches.map((name) => [name, contact])),
         amplitude: 0,
         frequency: 1000,
       });
@@ -400,6 +429,13 @@ export function checkAtRest({ netlist, pots }: Circuit, parts: PlacedPart[]) {
         }
         const limit =
           part.value === "led" ? LED_WATTS : ELEMENTS[part.type].watts;
+        if (part.type === "switch") {
+          if (watts > limit) {
+            const text = `Über ${name} fließt je nach Stellung zu viel Strom. Er schließt vermutlich eine Spannung kurz.`;
+            problems.set(name, { isError: true, text });
+          }
+          continue;
+        }
         if (watts > limit) {
           const text =
             part.type === "diode"

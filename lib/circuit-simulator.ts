@@ -8,6 +8,7 @@ export type ElementType =
   | "switch"
   | "diode"
   | "npn"
+  | "pnp"
   | "njf"
   | "nmos"
   | "opamp"
@@ -72,8 +73,12 @@ const OPAMPS: Record<
   MCP6024: { gbw: 1e7, slew: 7e6, supply: 2e-3, headroom: 0.02 },
 };
 const NPN = { is: 6.73e-15, betaF: 200, betaR: 0.74 };
+// 2N3906, from the data sheet by Fairchild.
+const PNP = { is: 1.41e-15, betaF: 180.7, betaR: 4.977 };
 const JFET = { threshold: -1.8, beta: 9e-4, is: 1e-14 };
 const MOSFET = { threshold: 1.05, k: 5, is: 1e-13 };
+// From the typical threshold and transconductance in the data sheet by onsemi.
+const SMALL_MOSFET = { threshold: 2, k: 0.256, is: 1e-13 };
 const CLAMP = 1e8;
 const VT = 0.02585;
 const GMIN = 1e-12;
@@ -138,7 +143,9 @@ export class CircuitSimulator {
           element: index,
         });
       }
-      if (["diode", "npn", "njf", "nmos", "opamp"].includes(element.type)) {
+      if (
+        ["diode", "npn", "pnp", "njf", "nmos", "opamp"].includes(element.type)
+      ) {
         this.nonlinear.push(index);
       }
       if (element.type === "opamp") {
@@ -482,9 +489,30 @@ export class CircuitSimulator {
       );
       return forward.limited || reverse.limited;
     }
+    if (type === "pnp") {
+      const [collector, base, emitter] = nodes;
+      const { is, betaF, betaR } = PNP;
+      const forward = this.junction(slot, emitter, base, is, 1);
+      const reverse = this.junction(slot + 1, collector, base, is, 1);
+      for (const [end, { v, i, g }, beta] of [
+        [emitter, forward, betaF],
+        [collector, reverse, betaR],
+      ] as const) {
+        this.conductance(end, base, g / beta);
+        this.current(end, base, (i - g * v) / beta);
+      }
+      this.transconductance(emitter, collector, emitter, base, forward.g);
+      this.transconductance(emitter, collector, collector, base, -reverse.g);
+      this.current(
+        emitter,
+        collector,
+        forward.i - forward.g * forward.v - (reverse.i - reverse.g * reverse.v),
+      );
+      return forward.limited || reverse.limited;
+    }
     if (type === "njf" || type === "nmos") {
       const [drain, gate, source] = nodes;
-      const { id, gm, gds, vgs, vds } = this.channel(nodes, type);
+      const { id, gm, gds, vgs, vds } = this.channel(nodes, type, value);
       this.transconductance(drain, source, gate, source, gm);
       this.conductance(drain, source, gds);
       this.current(drain, source, id - gm * vgs - gds * vds);
@@ -499,11 +527,16 @@ export class CircuitSimulator {
     return false;
   }
 
-  private channel([drain, gate, source]: number[], type: "njf" | "nmos") {
+  private channel(
+    [drain, gate, source]: number[],
+    type: "njf" | "nmos",
+    value: CircuitElement["value"],
+  ) {
     const vgs = this.voltage(gate) - this.voltage(source);
     const vds = this.voltage(drain) - this.voltage(source);
-    const { threshold } = type === "njf" ? JFET : MOSFET;
-    const beta = type === "njf" ? JFET.beta : MOSFET.k / 2;
+    const mosfet = value === "2N7000" ? SMALL_MOSFET : MOSFET;
+    const { threshold } = type === "njf" ? JFET : mosfet;
+    const beta = type === "njf" ? JFET.beta : mosfet.k / 2;
     // The channel is symmetrical: swap drain and source if reversed.
     const reversed = vds < 0;
     const drive = (reversed ? vgs - vds : vgs) - threshold;
@@ -630,9 +663,18 @@ export class CircuitSimulator {
           through(1, 0, reverse / betaR);
           break;
         }
+        case "pnp": {
+          const { is, betaF, betaR } = PNP;
+          const forward = junctionCurrent(v[2] - v[1], is, 1);
+          const reverse = junctionCurrent(v[0] - v[1], is, 1);
+          through(2, 0, forward - reverse);
+          through(2, 1, forward / betaF);
+          through(0, 1, reverse / betaR);
+          break;
+        }
         case "njf":
         case "nmos":
-          through(0, 2, this.channel(nodes, type).id);
+          through(0, 2, this.channel(nodes, type, value).id);
           if (type === "nmos") {
             through(2, 0, junctionCurrent(v[2] - v[0], MOSFET.is, 1));
           } else {
