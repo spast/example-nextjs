@@ -2,8 +2,17 @@ import { boards } from "@/config/boards";
 import { type ModSelection, modOptions } from "@/config/mods";
 import { type PartSettings, parts as generalParts } from "@/config/parts";
 import { pedals } from "@/config/pedals";
+import { partOptions, POT_VALUES } from "@/config/protoboard";
 import { getPrograms } from "@/config/programs";
 import { getSteps } from "@/config/steps";
+import {
+  type Design,
+  isTerminal,
+  legsFrom,
+  parseHole,
+  type PlacedPart,
+  POTS,
+} from "@/lib/breadboard";
 
 /** What someone did so far, each by pedal id. */
 export type Builds = {
@@ -15,6 +24,8 @@ export type Builds = {
   modSelections: Record<string, ModSelection>;
   /** Id of the program that runs on the pedal. */
   programs: Record<string, string>;
+  /** Pedals designed on the ProtoBoard. */
+  designs: Design[];
 };
 
 // Increase the number if the format changes.
@@ -49,8 +60,12 @@ function cleanBuilds(saved: unknown): Builds {
     partSettings: {},
     modSelections: {},
     programs: {},
+    designs: [],
   };
   const source = toRecord(saved);
+  if (Array.isArray(source.designs)) {
+    builds.designs = source.designs.flatMap(cleanDesign);
+  }
   for (const { id } of pedals) {
     const parts = boards[id]?.parts ?? generalParts;
 
@@ -91,6 +106,56 @@ function cleanBuilds(saved: unknown): Builds {
     if (program) builds.programs[id] = program.id;
   }
   return builds;
+}
+
+/** Returns an empty list if it is not a design. */
+function cleanDesign(saved: unknown): Design[] {
+  const { id, name, parts, pots } = toRecord(saved);
+  if (typeof id !== "string" || typeof name !== "string") return [];
+  const taken = new Set<string>();
+  const ids = new Set<number>();
+  return [
+    {
+      id,
+      name,
+      parts: (Array.isArray(parts) ? parts : []).filter(
+        (part): part is PlacedPart => {
+          const { id: partId, type, value, legs } = toRecord(part);
+          const option = partOptions.find((other) => other.type === type);
+          if (!option || !isIndex(partId) || ids.has(partId)) return false;
+          if (!option.values.some((other) => other === value)) return false;
+          if (!Array.isArray(legs) || legs.length !== option.legs.length) {
+            return false;
+          }
+          const isValid = legs.every(
+            (leg) =>
+              typeof leg === "string" &&
+              !taken.has(leg) &&
+              (parseHole(leg) || (type === "wire" && isTerminal(leg))),
+          );
+          if (!isValid || new Set(legs).size !== legs.length) return false;
+          if (option.isRigid) {
+            const fits = [legs, [...legs].reverse()].some(
+              (order) => String(legsFrom(option.type, order[0])) === `${order}`,
+            );
+            if (!fits) return false;
+          }
+          ids.add(partId);
+          for (const leg of legs) if (parseHole(leg)) taken.add(leg);
+          return true;
+        },
+      ),
+      pots: Array.from({ length: POTS }, (_, index) => {
+        const { ohms, taper } = toRecord(
+          Array.isArray(pots) ? pots[index] : null,
+        );
+        return {
+          ohms: POT_VALUES.find((other) => other === ohms) ?? 1e5,
+          taper: taper === "A" ? "A" : "B",
+        };
+      }),
+    },
+  ];
 }
 
 function toRecord(value: unknown): Record<string, unknown> {

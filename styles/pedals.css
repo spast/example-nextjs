@@ -1190,6 +1190,191 @@
     line-height: 1.4;
   }
 
+  /* Own pedals on the ProtoBoard */
+
+  .breadboard {
+    display: block;
+    width: 1536px;
+    max-width: none;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+
+    & text {
+      font-size: 6px;
+      text-anchor: middle;
+    }
+  }
+
+  .breadboard-body {
+    fill: #e9e4da;
+  }
+
+  .breadboard-gap {
+    fill: #cfc8bb;
+  }
+
+  .breadboard-print {
+    fill: #7d756d;
+  }
+
+  .breadboard-plus,
+  .breadboard-minus {
+    fill: currentcolor;
+    stroke-width: 0.8;
+
+    & path {
+      stroke: currentcolor;
+    }
+  }
+
+  .breadboard-plus {
+    color: #c43d2f;
+  }
+
+  .breadboard-minus {
+    color: #2f62a8;
+  }
+
+  .breadboard-holes {
+    fill: #4a4540;
+  }
+
+  .breadboard-strip {
+    fill: none;
+    stroke: #0f9d8c;
+    stroke-width: 1.2;
+  }
+
+  .breadboard-pending {
+    fill: rgb(15 157 140 / 45%);
+    stroke: #0b6b60;
+  }
+
+  .breadboard-lead {
+    stroke: #77736e;
+    stroke-width: 1.4;
+  }
+
+  .breadboard-leg {
+    fill: #a8a19a;
+    stroke: #16130f;
+    stroke-width: 0.5;
+  }
+
+  .breadboard-wire {
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: 2.4;
+  }
+
+  .breadboard-chip {
+    fill: #2a2725;
+  }
+
+  .breadboard-notch {
+    fill: #6f6861;
+  }
+
+  .breadboard-chip-text {
+    fill: #faf7f2;
+  }
+
+  .breadboard-name {
+    fill: #16130f;
+    font-weight: 600;
+  }
+
+  .breadboard-value {
+    fill: #16130f;
+    paint-order: stroke;
+    stroke: #e9e4da;
+    stroke-width: 1.5;
+  }
+
+  .breadboard-hit {
+    fill: transparent;
+  }
+
+  .breadboard-hit-line {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 10;
+  }
+
+  .breadboard-part-selected {
+    filter: drop-shadow(0 0 2px #0b6b60) drop-shadow(0 0 2px #0b6b60);
+  }
+
+  .design-hole-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    & > input {
+      flex: 1 1 160px;
+      min-width: 0;
+    }
+
+    & > .pedal-chip {
+      min-height: 44px;
+      border-radius: 22px;
+    }
+  }
+
+  .pedal-page .pedal-chip:disabled {
+    color: var(--pedal-text-disabled);
+  }
+
+  .design-actions,
+  .design-pot {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+  }
+
+  .design-pot-legs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+
+    & > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    & .pedal-caption {
+      width: 100%;
+    }
+  }
+
+  .design-parts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & button {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px 12px;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 44px;
+      padding: 6px 0;
+      background: none;
+      border: 0;
+      border-bottom: 1px solid var(--pedal-border);
+      font-size: 15px;
+      text-align: left;
+
+      &[aria-pressed="true"] {
+        color: var(--pedal-highlight);
+      }
+    }
+  }
+
   /* Mods */
 
   .mod-list {

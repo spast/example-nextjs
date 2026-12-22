@@ -1,4 +1,4 @@
-import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChipGroup,
   Knob,
@@ -6,8 +6,8 @@ import {
 } from "@/components/pedals/SimulationControls";
 import { SoundComparison } from "@/components/pedals/SoundComparison";
 import { turnToShare } from "@/config/boards";
-import { applyMods, type Mod } from "@/config/mods";
-import type { SimulatedCircuit, Simulation } from "@/config/simulations";
+import type { Simulation } from "@/config/simulations";
+import type { Netlist } from "@/lib/circuit-simulator";
 import { analyzeTone, TONES, type Tone, WAVE_TONE } from "@/lib/tone-analysis";
 
 /** Leaves some of a frame to the rest of the page. */
@@ -28,21 +28,39 @@ const BANDS = [
 
 type Comparison = { before: Tone; after: Tone };
 
-type Props = {
-  simulation: Simulation;
-  mods: Mod[];
+type Props<Circuit extends Netlist> = Pick<Simulation, "knobs" | "switches"> & {
+  title: string;
+  /** Names of the two circuits. */
+  labels: { before: string; after: string };
+  /** What the second circuit is compared to, for example "dem Original". */
+  reference: string;
+  load: () => Promise<Circuit>;
+  /** Returns the second circuit. Null if there is none yet. */
+  change: ((circuit: Circuit) => Netlist) | null;
 };
 
-export function ToneComparison({ simulation, mods }: Props) {
-  const { load, knobs, switches } = simulation;
-  const [circuit, setCircuit] = useState<SimulatedCircuit | null>(null);
+/** Compares two circuits. `load` and `change` have to be kept. */
+export function ToneComparison<Circuit extends Netlist>({
+  title,
+  labels,
+  reference,
+  load,
+  change,
+  knobs,
+  switches,
+}: Props<Circuit>) {
+  const [circuit, setCircuit] = useState<Circuit | null>(null);
   const [turns, setTurns] = useState<Record<string, number>>({});
   const [choices, setChoices] = useState<Record<string, number>>({});
   const [volts, setVolts] = useState(VOLUMES[1].volts);
   const [comparison, setComparison] = useState<Comparison | null>(null);
   const [status, setStatus] = useState<"busy" | "ready" | "failed">("busy");
   const [touched, setTouched] = useState<number | null>(null);
-  // The original only changes with the controls, not with the mods.
+  const changed = useMemo(
+    () => circuit && change && change(circuit),
+    [circuit, change],
+  );
+  // The original only changes with the controls.
   const original = useRef<{ key: string; tone: Tone } | null>(null);
 
   const key = JSON.stringify({
@@ -78,17 +96,14 @@ export function ToneComparison({ simulation, mods }: Props) {
     const run = compare(circuit);
     let frame = requestAnimationFrame(work);
 
-    function* compare(source: SimulatedCircuit) {
+    function* compare(source: Netlist) {
       const controls = JSON.parse(key);
       if (original.current?.key !== key) {
         const tone = yield* analyzeTone(source, controls);
         original.current = { key, tone };
       }
       const before = original.current.tone;
-      const after =
-        mods.length > 0
-          ? yield* analyzeTone(applyMods(source, mods), controls)
-          : before;
+      const after = changed ? yield* analyzeTone(changed, controls) : before;
       return { before, after };
     }
 
@@ -111,14 +126,14 @@ export function ToneComparison({ simulation, mods }: Props) {
     }
 
     return () => cancelAnimationFrame(frame);
-  }, [circuit, key, mods]);
+  }, [circuit, key, changed]);
 
   return (
     <section
       className="pedal-card simulation-card"
       aria-busy={status === "busy"}
     >
-      <h2 className="pedal-heading-small">Vorher und nachher</h2>
+      <h2 className="pedal-heading-small">{title}</h2>
       {comparison && (
         <>
           <div className="mod-legend">
@@ -126,19 +141,19 @@ export function ToneComparison({ simulation, mods }: Props) {
               <svg viewBox="0 0 24 4" aria-hidden="true">
                 <path className="mod-line-before" d="M1 2H23" />
               </svg>
-              Original
+              {labels.before}
             </span>
             <span>
               <svg viewBox="0 0 24 4" aria-hidden="true">
                 <path className="mod-line-after" d="M1 2H23" />
               </svg>
-              {mods.length > 0
-                ? "Mit Umbau"
-                : "Mit Umbau (noch keiner gewählt)"}
+              {labels.after}
+              {!change && " (noch keiner gewählt)"}
             </span>
           </div>
           <LevelChart
             {...comparison}
+            reference={reference}
             touched={touched}
             onTouched={setTouched}
           />
@@ -157,8 +172,9 @@ export function ToneComparison({ simulation, mods }: Props) {
         // Everything calculated in there belongs to these controls.
         <SoundComparison
           key={key}
-          circuit={circuit}
-          mods={mods}
+          before={circuit}
+          after={changed}
+          labels={labels}
           controls={key}
         />
       )}
@@ -190,14 +206,21 @@ export function ToneComparison({ simulation, mods }: Props) {
 }
 
 type LevelChartProps = Comparison & {
+  reference: string;
   touched: number | null;
   onTouched: (tone: number | null) => void;
 };
 
 /** Levels relative to the loudest tone of the original. */
-function LevelChart({ before, after, touched, onTouched }: LevelChartProps) {
-  const reference = Math.max(...before.levels);
-  const all = [...before.levels, ...after.levels].map((l) => l - reference);
+function LevelChart({
+  before,
+  after,
+  reference,
+  touched,
+  onTouched,
+}: LevelChartProps) {
+  const loudest = Math.max(...before.levels);
+  const all = [...before.levels, ...after.levels].map((l) => l - loudest);
   const top = Math.ceil(Math.max(...all) / 5) * 5;
   const bottom = Math.min(top - 15, Math.floor(Math.min(...all) / 5) * 5);
   const interval = top - bottom > 30 ? 10 : 5;
@@ -209,7 +232,7 @@ function LevelChart({ before, after, touched, onTouched }: LevelChartProps) {
     10 + ((top - level) / (top - bottom)) * (LEVELS_HEIGHT - 34);
   const line = ({ levels }: Tone) =>
     levels
-      .map((level, i) => `${i ? "L" : "M"}${x(i)} ${y(level - reference)}`)
+      .map((level, i) => `${i ? "L" : "M"}${x(i)} ${y(level - loudest)}`)
       .join("");
 
   function touch({ currentTarget, clientX }: PointerEvent<SVGSVGElement>) {
@@ -266,7 +289,7 @@ function LevelChart({ before, after, touched, onTouched }: LevelChartProps) {
       <span className="pedal-caption" aria-live="polite">
         {touched === null
           ? "Tippe in die Kurve für genaue Werte."
-          : `${formatHertz(TONES[touched])}: ${formatChange(after.levels[touched] - before.levels[touched])} gegenüber dem Original`}
+          : `${formatHertz(TONES[touched])}: ${formatChange(after.levels[touched] - before.levels[touched])} gegenüber ${reference}`}
       </span>
     </figure>
   );

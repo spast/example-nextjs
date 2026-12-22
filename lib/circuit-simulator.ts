@@ -29,6 +29,8 @@ export type Netlist = {
   supply: string;
   /** 9 by default. */
   supplyVolts?: number;
+  /** Further supply voltages, by node name. */
+  moreSupplies?: { node: string; volts: number }[];
   elements: CircuitElement[];
 };
 
@@ -65,6 +67,7 @@ const OPAMPS: Record<
 > = {
   NE5532: { gbw: 1e7, slew: 9e6, supply: 8e-3, headroom: 1.5 },
   LM1458: { gbw: 1e6, slew: 5e5, supply: 2.3e-3, headroom: 1.5 },
+  TL072: { gbw: 3e6, slew: 1.3e7, supply: 2.8e-3, headroom: 1.5 },
   RC4580: { gbw: 1.2e7, slew: 5e6, supply: 6e-3, headroom: 1.5 },
   MCP6024: { gbw: 1e7, slew: 7e6, supply: 2e-3, headroom: 0.02 },
 };
@@ -101,6 +104,7 @@ export class CircuitSimulator {
   private readonly outputNode: number;
   private readonly supplyNode: number;
   private readonly supplyVolts: number;
+  private readonly supplies: { node: number; volts: number }[];
 
   private controls: Controls;
   private x: Float64Array;
@@ -149,6 +153,13 @@ export class CircuitSimulator {
     this.outputNode = nodeIndex(netlist.output);
     this.supplyNode = nodeIndex(netlist.supply);
     this.supplyVolts = netlist.supplyVolts ?? SUPPLY_VOLTS;
+    this.supplies = [
+      { node: this.supplyNode, volts: this.supplyVolts },
+      ...(netlist.moreSupplies ?? []).map(({ node, volts }) => ({
+        node: nodeIndex(node),
+        volts,
+      })),
+    ];
     this.x = new Float64Array(rows);
     this.previous = new Float64Array(rows);
     this.beforePrevious = new Float64Array(rows);
@@ -163,6 +174,14 @@ export class CircuitSimulator {
   setControls(controls: Controls) {
     this.nextControls = controls;
     this.change = Number.POSITIVE_INFINITY;
+  }
+
+  /** Voltages by node and currents out of each pin, without a signal. */
+  rest() {
+    const currents = new Float32Array(this.pinCount);
+    this.readCurrents(1, 0, currents);
+    const voltages = this.netlist.nodes.map((_, node) => this.voltage(node));
+    return { voltages, currents };
   }
 
   /** Simulates one more period of the input signal, with pauses. */
@@ -341,7 +360,9 @@ export class CircuitSimulator {
     for (const { a, b, farads } of this.capacitors) {
       this.conductance(a, b, farads * capacitorFactor, base);
     }
-    this.conductance(this.supplyNode, 0, SUPPLY_CONDUCTANCE, base);
+    for (const { node } of this.supplies) {
+      this.conductance(node, 0, SUPPLY_CONDUCTANCE, base);
+    }
     this.conductance(this.inputNode, 0, SOURCE_CONDUCTANCE, base);
     this.conductance(this.outputNode, 0, LOAD_CONDUCTANCE, base);
   }
@@ -366,7 +387,9 @@ export class CircuitSimulator {
     for (let iteration = 0; iteration < 60 && !converged; iteration++) {
       this.matrix.set(this.base);
       this.rhs.fill(0);
-      this.current(0, this.supplyNode, this.supplyVolts * SUPPLY_CONDUCTANCE);
+      for (const { node, volts } of this.supplies) {
+        this.current(0, node, volts * SUPPLY_CONDUCTANCE);
+      }
       this.current(0, this.inputNode, input * SOURCE_CONDUCTANCE);
       for (const { a, b, farads } of this.capacitors) {
         const last =

@@ -2,15 +2,23 @@ import { IconChevronRight } from "@/components/icons/ChevronRight";
 import { IconPedal } from "@/components/icons/Pedal";
 import { highlight } from "@/components/pedals/highlight";
 import { type Filter, filters, pedals } from "@/config/pedals";
+import { DESIGN_COLOR } from "@/config/protoboard";
 
 type Props = {
   filter: Filter;
   subscribed: boolean;
   onFilter: (filter: Filter) => void;
   onOpen: (pedalId: string) => void;
+  onDesigns: () => void;
 };
 
-export function ListScreen({ filter, subscribed, onFilter, onOpen }: Props) {
+export function ListScreen({
+  filter,
+  subscribed,
+  onFilter,
+  onOpen,
+  onDesigns,
+}: Props) {
   const visible = pedals.filter(
     ({ type }) => filter === "Alle" || type === filter,
   );
@@ -23,6 +31,20 @@ export function ListScreen({ filter, subscribed, onFilter, onOpen }: Props) {
           Anhören, Teile besorgen, Schritt für Schritt löten.
         </p>
       </div>
+      <button
+        type="button"
+        className="pedal-card pedal-section"
+        style={highlight({ color: DESIGN_COLOR })}
+        onClick={onDesigns}
+      >
+        <span className="pedal-section-body">
+          <span className="pedal-label-large">Eigenes Pedal entwerfen</span>
+          <span className="pedal-text-small">
+            Auf dem ProtoBoard stecken, prüfen und anhören
+          </span>
+        </span>
+        <IconChevronRight />
+      </button>
       <div className="pedal-chips">
         {filters.map((option) => (
           <button

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { IconPlay } from "@/components/icons/Play";
 import { ChipGroup } from "@/components/pedals/SimulationControls";
-import { applyMods, type Mod } from "@/config/mods";
-import type { SimulatedCircuit } from "@/config/simulations";
-import { CircuitSimulator, type Controls } from "@/lib/circuit-simulator";
+import {
+  CircuitSimulator,
+  type Controls,
+  type Netlist,
+} from "@/lib/circuit-simulator";
 import {
   createGuitarSignal,
   type Phrase,
@@ -22,18 +24,20 @@ const PHRASES: { label: string; phrase: Phrase }[] = [
 const SPEAKER = { lowest: 75, highest: 5000 };
 const PEAK_GAIN = 0.6;
 
-type Version = "original" | "modded";
+type Version = "before" | "after";
 type Sounds = Record<Version, Float32Array<ArrayBuffer>>;
 
 type Props = {
-  circuit: SimulatedCircuit;
-  mods: Mod[];
+  before: Netlist;
+  /** Null if there is nothing to compare with yet. */
+  after: Netlist | null;
+  labels: Record<Version, string>;
   /** Controls without the frequency, as JSON. */
   controls: string;
 };
 
-/** Plays a synthetic guitar through the original and the modded circuit. */
-export function SoundComparison({ circuit, mods, controls }: Props) {
+/** Plays a synthetic guitar through two circuits. */
+export function SoundComparison({ before, after, labels, controls }: Props) {
   const [phrase, setPhrase] = useState<Phrase>("chord");
   const [playing, setPlaying] = useState<Version | null>(null);
   /** From 0 to 1 while calculating. */
@@ -42,7 +46,10 @@ export function SoundComparison({ circuit, mods, controls }: Props) {
   const context = useRef<AudioContext | null>(null);
   const source = useRef<AudioBufferSourceNode | null>(null);
   const frame = useRef(0);
-  const cache = useRef(new Map<string, Float32Array<ArrayBuffer>>());
+  // By circuit and phrase.
+  const cache = useRef(
+    new Map<Netlist, Partial<Record<Phrase, Float32Array<ArrayBuffer>>>>(),
+  );
 
   function stop() {
     cancelAnimationFrame(frame.current);
@@ -53,8 +60,8 @@ export function SoundComparison({ circuit, mods, controls }: Props) {
     setProgress(null);
   }
 
-  // Other mods or another phrase make the current sound outdated.
-  useEffect(() => stop, [mods, phrase]);
+  // Another circuit or phrase makes the current sound outdated.
+  useEffect(() => stop, [after, phrase]);
   useEffect(
     () => () => {
       context.current?.close();
@@ -66,18 +73,14 @@ export function SoundComparison({ circuit, mods, controls }: Props) {
   function* render(): Generator<number, Sounds> {
     const parsed: Omit<Controls, "frequency"> = JSON.parse(controls);
     const signal = createGuitarSignal(phrase, parsed.amplitude);
-    const versions = [
-      { key: phrase, netlist: circuit },
-      {
-        key: [phrase, ...mods.map(({ summary }) => summary)].join(),
-        netlist: applyMods(circuit, mods),
-      },
-    ];
+    const versions = after ? [before, after] : [before];
     const sounds: Float32Array<ArrayBuffer>[] = [];
-    const missing = versions.filter(({ key }) => !cache.current.has(key));
+    const missing = versions.filter(
+      (netlist) => !cache.current.get(netlist)?.[phrase],
+    );
     let done = 0;
-    for (const { key, netlist } of versions) {
-      let sound = cache.current.get(key);
+    for (const netlist of versions) {
+      let sound = cache.current.get(netlist)?.[phrase];
       if (!sound) {
         const simulator = new CircuitSimulator(netlist, {
           ...parsed,
@@ -90,12 +93,15 @@ export function SoundComparison({ circuit, mods, controls }: Props) {
           result = run.next();
         }
         sound = result.value;
-        cache.current.set(key, sound);
+        cache.current.set(netlist, {
+          ...cache.current.get(netlist),
+          [phrase]: sound,
+        });
         done++;
       }
       sounds.push(sound);
     }
-    return { original: sounds[0], modded: sounds[1] };
+    return { before: sounds[0], after: sounds[1] ?? sounds[0] };
   }
 
   function play(version: Version) {
@@ -152,7 +158,7 @@ export function SoundComparison({ circuit, mods, controls }: Props) {
     const gain = audio.createGain();
     // The same for both, so that differences in loudness stay audible.
     gain.gain.value =
-      PEAK_GAIN / Math.max(peak(sounds.original), peak(sounds.modded), 1e-3);
+      PEAK_GAIN / Math.max(peak(sounds.before), peak(sounds.after), 1e-3);
     node.connect(low).connect(high).connect(gain).connect(audio.destination);
     node.onended = () => {
       source.current = null;
@@ -163,11 +169,6 @@ export function SoundComparison({ circuit, mods, controls }: Props) {
     setPlaying(version);
   }
 
-  const buttons: { version: Version; label: string }[] = [
-    { version: "original", label: "Original" },
-    { version: "modded", label: "Mit Umbau" },
-  ];
-
   return (
     <div className="sound-comparison">
       <ChipGroup
@@ -177,15 +178,13 @@ export function SoundComparison({ circuit, mods, controls }: Props) {
         onSelect={(index) => setPhrase(PHRASES[index].phrase)}
       />
       <div className="sound-buttons">
-        {buttons.map(({ version, label }) => (
+        {(["before", "after"] as const).map((version) => (
           <button
             key={version}
             type="button"
             className="sound-button"
             aria-pressed={playing === version}
-            disabled={
-              progress !== null || (version === "modded" && mods.length === 0)
-            }
+            disabled={progress !== null || (version === "after" && !after)}
             onClick={() => play(version)}
           >
             {playing === version ? (
@@ -193,7 +192,7 @@ export function SoundComparison({ circuit, mods, controls }: Props) {
             ) : (
               <IconPlay />
             )}
-            {label}
+            {labels[version]}
           </button>
         ))}
       </div>

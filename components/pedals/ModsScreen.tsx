@@ -6,6 +6,7 @@ import { ModList } from "@/components/pedals/ModList";
 import { ChipGroup } from "@/components/pedals/SimulationControls";
 import { ToneComparison } from "@/components/pedals/ToneComparison";
 import {
+  applyMods,
   complaints as allComplaints,
   getMods,
   type Mod,
@@ -13,7 +14,7 @@ import {
   type ModSelection,
 } from "@/config/mods";
 import type { Pedal } from "@/config/pedals";
-import { simulations } from "@/config/simulations";
+import { type SimulatedCircuit, simulations } from "@/config/simulations";
 
 const EVERYTHING = "Alles zeigen";
 
@@ -44,6 +45,13 @@ export function ModsScreen({
   const circuitMods = useMemo(
     () => getMods(pedal.id, selection, circuit),
     [pedal.id, selection, circuit],
+  );
+  const change = useMemo(
+    () =>
+      circuitMods.length > 0
+        ? (original: SimulatedCircuit) => applyMods(original, circuitMods)
+        : null,
+    [circuitMods],
   );
   const complaints = (allComplaints[pedal.id] ?? []).filter(isShown);
   const complaint = complaints.find(({ label }) => label === answer);
@@ -123,8 +131,11 @@ export function ModsScreen({
       })}
       <ToneComparison
         key={circuit}
-        simulation={views[circuit]}
-        mods={circuitMods}
+        {...views[circuit]}
+        title="Vorher und nachher"
+        labels={{ before: "Original", after: "Mit Umbau" }}
+        reference="dem Original"
+        change={change}
       />
       <ModList mods={mods}>
         <BomDownload pedalId={pedal.id} mods={mods} />
