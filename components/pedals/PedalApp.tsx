@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AreaScreen } from "@/components/pedals/AreaScreen";
 import { BasicsScreen } from "@/components/pedals/BasicsScreen";
 import { ListScreen } from "@/components/pedals/ListScreen";
@@ -13,8 +13,9 @@ import { SimulationScreen } from "@/components/pedals/SimulationScreen";
 import { StepsScreen } from "@/components/pedals/StepsScreen";
 import { getMods, modOptions, type ModSelection } from "@/config/mods";
 import type { PartSettings } from "@/config/parts";
-import { type Filter, pedals } from "@/config/pedals";
+import { type Filter, type Pedal, pedals } from "@/config/pedals";
 import { getSteps } from "@/config/steps";
+import { loadBuilds, STORAGE_KEY, saveBuilds } from "@/lib/saved-builds";
 
 const tabs = [
   { screen: "list", label: "Pedale" },
@@ -48,9 +49,40 @@ export function PedalApp() {
   const [modSelections, setModSelections] = useState<
     Record<string, ModSelection>
   >({});
+  // The server does not know what is saved, so it is loaded afterwards.
+  const [loaded, setLoaded] = useState(false);
+  const [saved, setSaved] = useState(true);
+
+  useEffect(() => {
+    function load() {
+      const builds = loadBuilds();
+      if (builds) {
+        setProgress(builds.progress);
+        setInstalledParts(builds.installedParts);
+        setPartSettings(builds.partSettings);
+        setModSelections(builds.modSelections);
+      }
+      setLoaded(true);
+    }
+    // Takes over changes from other tabs, instead of overwriting them.
+    function onStorage({ key }: StorageEvent) {
+      if (key === STORAGE_KEY) load();
+    }
+    load();
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    setSaved(
+      saveBuilds({ progress, installedParts, partSettings, modSelections }),
+    );
+  }, [loaded, progress, installedParts, partSettings, modSelections]);
 
   const pedal = pedals.find(({ id }) => id === pedalId) ?? pedals[0];
-  const locked = !pedal.free && !subscribed;
+  const isLocked = ({ free }: Pedal) => !free && !subscribed;
+  const locked = isLocked(pedal);
   const steps = getSteps(pedal.id);
   const step = progress[pedal.id] ?? 0;
   const installed = installedParts[pedal.id] ?? [];
@@ -179,9 +211,10 @@ export function PedalApp() {
         {screen === "projects" && (
           <ProjectsScreen
             progress={progress}
-            onResume={(id) => {
-              setPedalId(id);
-              setScreen("steps");
+            saved={saved}
+            onResume={(project) => {
+              setPedalId(project.id);
+              setScreen(isLocked(project) ? "paywall" : "steps");
             }}
           />
         )}
