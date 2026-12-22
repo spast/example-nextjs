@@ -11,7 +11,13 @@ import {
   range,
   type Selection,
 } from "@/components/pedals/drawCircuit";
+import {
+  ChipGroup,
+  Knob,
+  VOLUMES,
+} from "@/components/pedals/SimulationControls";
 import { turnToShare } from "@/config/boards";
+import { applyMods, type Mod } from "@/config/mods";
 import type { SimulatedCircuit, Simulation } from "@/config/simulations";
 import {
   CircuitSimulator,
@@ -27,11 +33,6 @@ const SETTLED = 2e-3;
 const MAX_PERIODS = 600;
 /** Pixels per unit of the schematic. The first level shows all of it. */
 const ZOOM_LEVELS = [0, 3.4, 5.5, 9];
-const VOLUMES = [
-  { label: "Leise", volts: 0.05 },
-  { label: "Normal", volts: 0.15 },
-  { label: "Kräftig", volts: 0.4 },
-];
 const TONES = [
   { label: "Tief, 82 Hz", hertz: 82 },
   { label: "Mittel, 220 Hz", hertz: 220 },
@@ -48,9 +49,10 @@ const CONDUCTING = 1e-6;
 
 type Props = {
   simulation: Simulation;
+  mods: Mod[];
 };
 
-export function SimulationView({ simulation }: Props) {
+export function SimulationView({ simulation, mods }: Props) {
   const { knobs, switches, probes, load } = simulation;
   const [turns, setTurns] = useState<Record<string, number>>({});
   const [choices, setChoices] = useState<Record<string, number>>({});
@@ -99,8 +101,9 @@ export function SimulationView({ simulation }: Props) {
   useEffect(() => {
     let cancelled = false;
     load().then(
-      (loaded) => {
+      (original) => {
         if (cancelled) return;
+        const loaded = applyMods(original, mods);
         try {
           simulator.current = new CircuitSimulator(
             loaded,
@@ -119,7 +122,7 @@ export function SimulationView({ simulation }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [load, probes]);
+  }, [load, probes, mods]);
 
   useEffect(() => {
     simulator.current?.setControls(JSON.parse(serializedControls));
@@ -447,22 +450,12 @@ export function SimulationView({ simulation }: Props) {
       <section className="pedal-card simulation-card">
         <h2 className="pedal-heading-small">Regler</h2>
         {knobs.map(({ element, label, start = 50 }) => (
-          <label key={element} className="simulation-knob">
-            <span>{label}</span>
-            <input
-              type="range"
-              className="part-dialog-range"
-              min="0"
-              max="100"
-              value={turns[element] ?? start}
-              onChange={({ target }) =>
-                setTurns({ ...turns, [element]: target.valueAsNumber })
-              }
-            />
-            <span className="simulation-knob-value">
-              {turns[element] ?? start} %
-            </span>
-          </label>
+          <Knob
+            key={element}
+            label={label}
+            value={turns[element] ?? start}
+            onChange={(value) => setTurns({ ...turns, [element]: value })}
+          />
         ))}
         {switches.map(({ element, label, choices: options }) => (
           <ChipGroup
@@ -497,34 +490,6 @@ export function SimulationView({ simulation }: Props) {
         />
       </section>
     </>
-  );
-}
-
-type ChipGroupProps = {
-  label: string;
-  options: string[];
-  selected: number;
-  onSelect: (index: number) => void;
-};
-
-function ChipGroup({ label, options, selected, onSelect }: ChipGroupProps) {
-  return (
-    <div className="simulation-field" role="group" aria-label={label}>
-      <span className="pedal-label">{label}</span>
-      <div className="pedal-chips">
-        {options.map((option, index) => (
-          <button
-            key={option}
-            type="button"
-            className="pedal-chip"
-            aria-pressed={index === selected}
-            onClick={() => onSelect(index)}
-          >
-            {option}
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }
 

@@ -4,12 +4,17 @@ import { IconWarning } from "@/components/icons/Warning";
 import { BackButton } from "@/components/pedals/BackButton";
 import { BoardCredit } from "@/components/pedals/BoardCredit";
 import { ImageViewer } from "@/components/pedals/ImageViewer";
+import { BomDownload } from "@/components/pedals/BomDownload";
+import { ModList } from "@/components/pedals/ModList";
 import { ProgressBar } from "@/components/pedals/ProgressBar";
+import type { Mod } from "@/config/mods";
 import type { Step } from "@/config/steps";
 
 type Props = {
   steps: Step[];
   step: number;
+  pedalId: string;
+  mods: Mod[];
   onPause: () => void;
   onPrevious: () => void;
   onNext: () => void;
@@ -18,6 +23,8 @@ type Props = {
 export function StepsScreen({
   steps,
   step,
+  pedalId,
+  mods,
   onPause,
   onPrevious,
   onNext,
@@ -71,6 +78,11 @@ export function StepsScreen({
           </a>
         )}
       </div>
+      {step === 0 && mods.length > 0 && (
+        <ModList mods={mods}>
+          <BomDownload pedalId={pedalId} mods={mods} />
+        </ModList>
+      )}
       {warning && (
         <div role="note" className="pedal-warning">
           <IconWarning />

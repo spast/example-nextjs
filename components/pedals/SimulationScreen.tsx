@@ -2,15 +2,18 @@ import { useState } from "react";
 import { BackButton } from "@/components/pedals/BackButton";
 import { highlight } from "@/components/pedals/highlight";
 import { SimulationView } from "@/components/pedals/SimulationView";
+import { ModList } from "@/components/pedals/ModList";
+import type { Mod } from "@/config/mods";
 import type { Pedal } from "@/config/pedals";
 import { simulations } from "@/config/simulations";
 
 type Props = {
   pedal: Pedal;
+  mods: Mod[];
   onBack: () => void;
 };
 
-export function SimulationScreen({ pedal, onBack }: Props) {
+export function SimulationScreen({ pedal, mods, onBack }: Props) {
   const views = simulations[pedal.id] ?? [];
   const [index, setIndex] = useState(0);
 
@@ -39,7 +42,8 @@ export function SimulationScreen({ pedal, onBack }: Props) {
           ))}
         </div>
       )}
-      <SimulationView key={index} simulation={views[index]} />
+      <ModList mods={mods} />
+      <SimulationView key={index} simulation={views[index]} mods={mods} />
       <p className="pedal-caption pedal-license">
         Vereinfachte Simulation mit typischen Bauteilwerten, kein Ersatz für
         eine Messung. Gerechnet mit 9 V und einem Sinuston. Dioden und LEDs

@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AreaScreen } from "@/components/pedals/AreaScreen";
 import { BasicsScreen } from "@/components/pedals/BasicsScreen";
 import { ListScreen } from "@/components/pedals/ListScreen";
+import { ModsScreen } from "@/components/pedals/ModsScreen";
 import { PartsScreen } from "@/components/pedals/PartsScreen";
 import { PaywallScreen } from "@/components/pedals/PaywallScreen";
 import { PedalScreen } from "@/components/pedals/PedalScreen";
 import { ProjectsScreen } from "@/components/pedals/ProjectsScreen";
 import { SimulationScreen } from "@/components/pedals/SimulationScreen";
 import { StepsScreen } from "@/components/pedals/StepsScreen";
+import { getMods, modOptions, type ModSelection } from "@/config/mods";
 import type { PartSettings } from "@/config/parts";
 import { type Filter, pedals } from "@/config/pedals";
 import { getSteps } from "@/config/steps";
@@ -24,6 +26,8 @@ const tabs = [
 export type Section = "schematic" | "simulation" | "parts" | "steps" | "tuning";
 
 type Screen = (typeof tabs)[number]["screen"] | Section | "pedal" | "paywall";
+
+const NO_MODS: ModSelection = {};
 
 export function PedalApp() {
   const [screen, setScreen] = useState<Screen>("list");
@@ -41,12 +45,23 @@ export function PedalApp() {
     Record<string, PartSettings>
   >({});
 
+  const [modSelections, setModSelections] = useState<
+    Record<string, ModSelection>
+  >({});
+
   const pedal = pedals.find(({ id }) => id === pedalId) ?? pedals[0];
   const locked = !pedal.free && !subscribed;
   const steps = getSteps(pedal.id);
   const step = progress[pedal.id] ?? 0;
   const installed = installedParts[pedal.id] ?? [];
   const settings = partSettings[pedal.id] ?? {};
+
+  const modSelection = modSelections[pedal.id] ?? NO_MODS;
+  // Kept, so that the simulation only restarts when a mod changes.
+  const mods = useMemo(
+    () => getMods(pedal.id, modSelection),
+    [pedal.id, modSelection],
+  );
 
   const goToPedal = () => setScreen("pedal");
 
@@ -108,6 +123,8 @@ export function PedalApp() {
           <StepsScreen
             steps={steps}
             step={step}
+            pedalId={pedal.id}
+            mods={mods}
             onPause={goToPedal}
             onPrevious={() =>
               setProgress({ ...progress, [pedal.id]: Math.max(0, step - 1) })
@@ -119,6 +136,7 @@ export function PedalApp() {
           <PartsScreen
             pedal={pedal}
             installed={installed}
+            mods={mods}
             settings={settings}
             onToggle={togglePart}
             onSetting={(part, setting) =>
@@ -131,10 +149,23 @@ export function PedalApp() {
           />
         )}
         {screen === "simulation" && (
-          <SimulationScreen pedal={pedal} onBack={goToPedal} />
+          <SimulationScreen pedal={pedal} mods={mods} onBack={goToPedal} />
         )}
-        {(screen === "schematic" || screen === "tuning") && (
-          <AreaScreen pedal={pedal} area={screen} onBack={goToPedal} />
+        {screen === "tuning" && modOptions[pedal.id] ? (
+          <ModsScreen
+            pedal={pedal}
+            options={modOptions[pedal.id] ?? []}
+            selection={modSelection}
+            mods={mods}
+            onSelection={(selection) =>
+              setModSelections({ ...modSelections, [pedal.id]: selection })
+            }
+            onBack={goToPedal}
+          />
+        ) : (
+          (screen === "schematic" || screen === "tuning") && (
+            <AreaScreen pedal={pedal} area={screen} onBack={goToPedal} />
+          )
         )}
         {screen === "paywall" && (
           <PaywallScreen

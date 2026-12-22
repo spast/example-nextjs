@@ -6,6 +6,7 @@ import { BoardCredit } from "@/components/pedals/BoardCredit";
 import { BoardView } from "@/components/pedals/BoardView";
 import { BuildView } from "@/components/pedals/BuildView";
 import { highlight } from "@/components/pedals/highlight";
+import { ModList } from "@/components/pedals/ModList";
 import { PartDialog } from "@/components/pedals/PartDialog";
 import { PartValues } from "@/components/pedals/PartValues";
 import { boards } from "@/config/boards";
@@ -15,11 +16,13 @@ import {
   type PartSettings,
   parts as generalParts,
 } from "@/config/parts";
+import type { Mod } from "@/config/mods";
 import type { Pedal } from "@/config/pedals";
 
 type Props = {
   pedal: Pedal;
   installed: string[];
+  mods: Mod[];
   settings: PartSettings;
   onToggle: (part: string) => void;
   onSetting: (part: string, setting: number) => void;
@@ -29,6 +32,7 @@ type Props = {
 export function PartsScreen({
   pedal,
   installed,
+  mods,
   settings,
   onToggle,
   onSetting,
@@ -38,7 +42,9 @@ export function PartsScreen({
   const changedInDialog = useRef(false);
   const buildView = useRef<HTMLDivElement>(null);
   const board = boards[pedal.id];
-  const parts = board?.parts ?? generalParts;
+  const parts = (board?.parts ?? generalParts).map(
+    (part) => mods.find((mod) => mod.part?.id === part.id)?.part ?? part,
+  );
   const [viewId, setViewId] = useState(board?.views[0].id);
   const [focusedPart, setFocusedPart] = useState<string | null>(null);
   const view = board?.views.find(({ id }) => id === viewId);
@@ -130,6 +136,7 @@ export function PartsScreen({
           </div>
         ))}
       </div>
+      <ModList mods={mods} />
       {circuit && <PartValues circuit={circuit} />}
       {/* The partner shop does not sell the boards of others. */}
       {!board && (

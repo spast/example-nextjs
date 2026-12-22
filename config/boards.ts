@@ -149,7 +149,7 @@ function code(ohms: number, taper: Taper) {
   return `${taper}${ohms >= 1e6 ? `${ohms / 1e6}M` : `${ohms / 1000}K`}`;
 }
 
-function pot(
+export function pot(
   id: string,
   name: string,
   description: string,

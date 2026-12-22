@@ -73,7 +73,7 @@ const SUPPLY = { volts: 9, conductance: 10 };
 const SOURCE_CONDUCTANCE = 1e-4;
 const LOAD_CONDUCTANCE = 1e-6;
 
-export const STEPS_PER_PERIOD = 400;
+const STEPS_PER_PERIOD = 400;
 const PAUSE_STEPS = 10;
 
 type Capacitor = { a: number; b: number; farads: number; element: number };
@@ -109,6 +109,8 @@ export class CircuitSimulator {
   constructor(
     private readonly netlist: Netlist,
     private nextControls: Controls,
+    /** Fewer steps are faster, but less precise. */
+    private readonly steps = STEPS_PER_PERIOD,
   ) {
     this.controls = nextControls;
     let pins = 0;
@@ -158,17 +160,28 @@ export class CircuitSimulator {
   /** Simulates one more period of the input signal, with pauses. */
   *runPeriod(): Generator<undefined, Period> {
     this.controls = this.nextControls;
-    const steps = STEPS_PER_PERIOD;
+    const { steps } = this;
     const nodeCount = this.netlist.nodes.length;
     const h = 1 / (this.controls.frequency * steps);
     const voltages = new Float32Array(steps * nodeCount);
     const currents = new Float32Array(steps * this.pinCount);
+    let input = 0;
     this.stampLinear(1.5 / h);
     for (let i = 0; i < steps; i++) {
       if (i % PAUSE_STEPS === 0) yield;
-      const input =
+      const lastInput = input;
+      input =
         this.controls.amplitude * Math.sin((2 * Math.PI * (i + 1)) / steps);
-      if (!this.advance(h, input, false)) this.failedSteps++;
+      const x = this.x.slice();
+      const older = this.previous.slice();
+      const junctions = this.junctions.slice();
+      if (!this.advance(h, input, false)) {
+        this.divideStep(h, lastInput, input, x, junctions);
+        // The next step needs the states at the regular times.
+        this.previous.set(x);
+        this.beforePrevious.set(older);
+        this.stampLinear(1.5 / h);
+      }
       for (let node = 1; node < nodeCount; node++) {
         voltages[i * nodeCount + node] = this.x[node - 1];
       }
@@ -186,6 +199,32 @@ export class CircuitSimulator {
       this.controls === this.nextControls ? change : Number.POSITIVE_INFINITY;
     this.lastVoltages = voltages.slice();
     return { steps, voltages, currents };
+  }
+
+  /** Repeats a step that did not converge in ever smaller parts. */
+  private divideStep(
+    h: number,
+    from: number,
+    to: number,
+    x: Float64Array,
+    junctions: Float64Array,
+  ) {
+    for (const parts of [8, 64, 512]) {
+      this.x.set(x);
+      this.junctions.set(junctions);
+      this.stampLinear(parts / h);
+      let part = 0;
+      let converged = true;
+      while (part < parts && converged) {
+        part++;
+        const input = from + ((to - from) * part) / parts;
+        converged = this.advance(h / parts, input, true);
+      }
+      if (converged) return;
+    }
+    this.failedSteps++;
+    this.x.set(x);
+    this.junctions.set(junctions);
   }
 
   /** Turns the supply on and waits, with ever larger steps. */
