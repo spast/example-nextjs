@@ -7,15 +7,13 @@ type Props = {
 
 /** Offers the changed parts list if the mods affect it. */
 export function BomDownload({ pedalId, mods }: Props) {
-  const rows = mods.flatMap(({ bomRow }) => (bomRow ? [bomRow] : []));
-  if (rows.length === 0) {
+  if (!mods.some(({ bomRow }) => bomRow)) {
     return (
       <p className="pedal-caption">
         Die Stückliste für die Platine bleibt gleich.
       </p>
     );
   }
-  const missing = rows.filter(([, , , partNumber]) => !partNumber);
 
   function download() {
     const csv = createBom(pedalId, mods);
@@ -34,9 +32,9 @@ export function BomDownload({ pedalId, mods }: Props) {
   return (
     <>
       <p className="pedal-caption">
-        Lade beim Bestellen diese Stückliste statt der originalen hoch.
-        {missing.length > 0 &&
-          ` Für ${missing.map(([, id]) => id.replaceAll(",", ", ")).join(", ")} fehlt die Teilenummer. Such beim Hersteller nach dem Wert und wähle ein lieferbares Teil.`}
+        Lade beim Bestellen diese Stückliste statt der originalen hoch. Sie
+        nennt Bezeichnung, Platz und Größe. Wähle beim Hersteller zu jeder Zeile
+        ein lieferbares Teil.
       </p>
       <button
         type="button"
@@ -54,7 +52,7 @@ export function BomDownload({ pedalId, mods }: Props) {
         >
           CC BY-SA 4.0
         </a>
-        , Werte geändert.
+        , Werte geändert, ohne Teilenummern.
       </p>
     </>
   );

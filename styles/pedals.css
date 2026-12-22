@@ -1115,6 +1115,54 @@
     stroke: var(--pedal-highlight);
   }
 
+  .sound-comparison {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 0;
+    border-block: 1px solid var(--pedal-border);
+  }
+
+  .sound-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .pedal-page .sound-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    background-color: var(--pedal-surface-muted);
+    border: 1px solid var(--pedal-border-strong);
+    border-radius: 12px;
+    color: var(--pedal-text);
+    font-size: 15px;
+    font-weight: 600;
+
+    &[aria-pressed="true"] {
+      border-color: var(--pedal-highlight);
+    }
+
+    &:disabled {
+      color: var(--pedal-text-disabled);
+    }
+  }
+
+  .sound-stop {
+    width: 12px;
+    height: 12px;
+    background-color: currentcolor;
+    border-radius: 2px;
+  }
+
+  .sound-progress {
+    width: 100%;
+    accent-color: var(--pedal-highlight);
+  }
+
   .mod-legend {
     display: flex;
     flex-wrap: wrap;

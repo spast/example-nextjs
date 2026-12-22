@@ -172,16 +172,7 @@ export class CircuitSimulator {
       const lastInput = input;
       input =
         this.controls.amplitude * Math.sin((2 * Math.PI * (i + 1)) / steps);
-      const x = this.x.slice();
-      const older = this.previous.slice();
-      const junctions = this.junctions.slice();
-      if (!this.advance(h, input, false)) {
-        this.divideStep(h, lastInput, input, x, junctions);
-        // The next step needs the states at the regular times.
-        this.previous.set(x);
-        this.beforePrevious.set(older);
-        this.stampLinear(1.5 / h);
-      }
+      this.takeStep(h, lastInput, input);
       for (let node = 1; node < nodeCount; node++) {
         voltages[i * nodeCount + node] = this.x[node - 1];
       }
@@ -199,6 +190,34 @@ export class CircuitSimulator {
       this.controls === this.nextControls ? change : Number.POSITIVE_INFINITY;
     this.lastVoltages = voltages.slice();
     return { steps, voltages, currents };
+  }
+
+  /** Sends any signal through the circuit, starting at rest, with pauses. */
+  *runSignal(
+    signal: Float32Array,
+    sampleRate: number,
+  ): Generator<number, Float32Array<ArrayBuffer>> {
+    const h = 1 / sampleRate;
+    const output = new Float32Array(signal.length);
+    this.stampLinear(1.5 / h);
+    for (let i = 0; i < signal.length; i++) {
+      if (i % PAUSE_STEPS === 0) yield i / signal.length;
+      this.takeStep(h, signal[i - 1] ?? 0, signal[i]);
+      output[i] = this.voltage(this.outputNode);
+    }
+    return output;
+  }
+
+  private takeStep(h: number, lastInput: number, input: number) {
+    const x = this.x.slice();
+    const older = this.previous.slice();
+    const junctions = this.junctions.slice();
+    if (this.advance(h, input, false)) return;
+    this.divideStep(h, lastInput, input, x, junctions);
+    // The next step needs the states at the regular times.
+    this.previous.set(x);
+    this.beforePrevious.set(older);
+    this.stampLinear(1.5 / h);
   }
 
   /** Repeats a step that did not converge in ever smaller parts. */

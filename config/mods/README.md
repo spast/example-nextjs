@@ -8,4 +8,4 @@
 Apache-2.0 license of this repository. The same license applies to the changed
 versions that the app creates.
 
-Changes: converted from CSV to JSON. The app replaces the rows of modded parts.
+Changes: converted from CSV to JSON, without the part numbers. The app replaces the rows of modded parts.

@@ -9,7 +9,7 @@ export type Mod = {
   values: Record<string, number | string>;
   /** What changes, for example "C1: 220 nF statt 100 nF". */
   summary: string;
-  /** Replaces the row of the same designators in the parts list. */
+  /** Name, designators and size, for the parts list to order with. */
   bomRow?: string[];
   /** Replaces the part to solder by hand with the same id. */
   part?: BoardPart;
@@ -38,18 +38,12 @@ function capacitor(
   label: string,
   original: string,
   footprint: string,
-  partNumber = "",
 ): Mod {
   return {
     label,
     values: { [id]: farads },
     summary: `${id}: ${label} statt ${original}`,
-    bomRow: [
-      label.replace(" ", "").replace(",", "."),
-      id,
-      footprint,
-      partNumber,
-    ],
+    bomRow: [label.replace(" ", "").replace(",", "."), id, footprint],
   };
 }
 
@@ -64,8 +58,7 @@ export const modOptions: Partial<Record<string, ModOption[]>> = {
       mods: [
         capacitor("C1", 47e-9, "47 nF", "100 nF", "1206"),
         capacitor("C1", 220e-9, "220 nF", "100 nF", "1206"),
-        // The same part as C3 and C8.
-        capacitor("C1", 470e-9, "470 nF", "100 nF", "1206", "C6049896"),
+        capacitor("C1", 470e-9, "470 nF", "100 nF", "1206"),
       ],
     },
     {
@@ -92,7 +85,7 @@ export const modOptions: Partial<Record<string, ModOption[]>> = {
           label: "1N4148",
           values: { D2: "1N4148", D3: "1N4148", D4: "1N4148" },
           summary: "D2, D3, D4: 1N4148W statt BAT41",
-          bomRow: ["1N4148W", "D2,D3,D4", "SOD-123", ""],
+          bomRow: ["1N4148W", "D2,D3,D4", "SOD-123"],
         },
       ],
     },

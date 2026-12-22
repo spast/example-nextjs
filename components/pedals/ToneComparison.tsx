@@ -4,6 +4,7 @@ import {
   Knob,
   VOLUMES,
 } from "@/components/pedals/SimulationControls";
+import { SoundComparison } from "@/components/pedals/SoundComparison";
 import { turnToShare } from "@/config/boards";
 import { applyMods, type Mod } from "@/config/mods";
 import type { SimulatedCircuit, Simulation } from "@/config/simulations";
@@ -146,6 +147,15 @@ export function ToneComparison({ simulation, mods }: Props) {
             ? "Rechnet …"
             : "1 dB hörst du kaum, 3 dB deutlich."}
       </p>
+      {circuit && (
+        // Everything calculated in there belongs to these controls.
+        <SoundComparison
+          key={key}
+          circuit={circuit}
+          mods={mods}
+          controls={key}
+        />
+      )}
       {knobs.map(({ element, label, start = 50 }) => (
         <Knob
           key={element}
