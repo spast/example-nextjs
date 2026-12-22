@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { IconChevronRight } from "@/components/icons/ChevronRight";
 import { IconWarning } from "@/components/icons/Warning";
 import { BackButton } from "@/components/pedals/BackButton";
 import { Breadboard } from "@/components/pedals/Breadboard";
@@ -39,11 +40,18 @@ const MAX_UNDO = 50;
 type Props = {
   design: Design;
   onChange: (design: Design) => void;
+  onGuide: () => void;
   onDelete: () => void;
   onBack: () => void;
 };
 
-export function DesignScreen({ design, onChange, onDelete, onBack }: Props) {
+export function DesignScreen({
+  design,
+  onChange,
+  onGuide,
+  onDelete,
+  onBack,
+}: Props) {
   const { name, parts, pots } = design;
   const [tool, setTool] = useState(0);
   const [values, setValues] = useState<
@@ -95,7 +103,8 @@ export function DesignScreen({ design, onChange, onDelete, onBack }: Props) {
 
   function update(next: Partial<Pick<Design, "parts" | "pots">>) {
     setHistory([...history.slice(1 - MAX_UNDO), { parts, pots }]);
-    onChange({ ...design, ...next });
+    // The guide would continue at the wrong place.
+    onChange({ ...design, ...next, step: 0 });
   }
 
   function replace(part: PlacedPart) {
@@ -244,11 +253,11 @@ export function DesignScreen({ design, onChange, onDelete, onBack }: Props) {
         <Breadboard
           board={board}
           parts={parts}
+          names={names}
           selected={selectedId}
           pending={pending}
-          selectable={!option}
           onHole={place}
-          onPart={choose}
+          onPart={option ? undefined : choose}
         />
         <p className="pedal-text-small" role="status">
           {message && (
@@ -280,7 +289,7 @@ export function DesignScreen({ design, onChange, onDelete, onBack }: Props) {
             onClick={() => {
               const last = history[history.length - 1];
               setHistory(history.slice(0, -1));
-              onChange({ ...design, ...last });
+              onChange({ ...design, ...last, step: 0 });
               setPending([]);
               setMessage(null);
             }}
@@ -423,6 +432,23 @@ export function DesignScreen({ design, onChange, onDelete, onBack }: Props) {
           switches={[]}
         />
       )}
+
+      <button
+        type="button"
+        className="pedal-card pedal-section"
+        disabled={!isPlayable}
+        onClick={onGuide}
+      >
+        <span className="pedal-section-body">
+          <span className="pedal-label">Teileliste und Steckanleitung</span>
+          <span className="pedal-caption">
+            {isPlayable
+              ? "Mit kurzer Erklärung, was jedes Teil macht"
+              : "Sobald die Prüfung keine Fehler mehr zeigt"}
+          </span>
+        </span>
+        <IconChevronRight />
+      </button>
 
       {parts.length > 0 && (
         <section className="pedal-card simulation-card">

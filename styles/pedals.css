@@ -1196,7 +1196,6 @@
     display: block;
     width: 1536px;
     max-width: none;
-    cursor: pointer;
     user-select: none;
     touch-action: manipulation;
 
@@ -1204,6 +1203,10 @@
       font-size: 6px;
       text-anchor: middle;
     }
+  }
+
+  .breadboard-active {
+    cursor: pointer;
   }
 
   .breadboard-body {
@@ -1347,6 +1350,44 @@
     & .pedal-caption {
       width: 100%;
     }
+  }
+
+  .guide-parts,
+  .guide-explanation {
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    list-style: none;
+
+    & > * {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--pedal-border);
+    }
+
+    & dt {
+      font-weight: 600;
+    }
+
+    & dd {
+      margin: 0;
+      color: var(--pedal-text-muted);
+    }
+  }
+
+  .guide-places {
+    margin: 10px 0;
+  }
+
+  .guide-checks {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding-left: 20px;
+    font-size: 15px;
+    list-style: decimal;
   }
 
   .design-parts {

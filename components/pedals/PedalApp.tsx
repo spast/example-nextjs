@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AreaScreen } from "@/components/pedals/AreaScreen";
 import { BasicsScreen } from "@/components/pedals/BasicsScreen";
+import { DesignGuideScreen } from "@/components/pedals/DesignGuideScreen";
 import { DesignScreen } from "@/components/pedals/DesignScreen";
 import { DesignsScreen } from "@/components/pedals/DesignsScreen";
 import { ListScreen } from "@/components/pedals/ListScreen";
@@ -43,7 +44,8 @@ type Screen =
   | "pedal"
   | "paywall"
   | "designs"
-  | "design";
+  | "design"
+  | "design-guide";
 
 const NO_MODS: ModSelection = {};
 
@@ -135,6 +137,12 @@ export function PedalApp() {
 
   const design = designs.find(({ id }) => id === designId);
 
+  function changeDesign(changed: Design) {
+    setDesigns(
+      designs.map((other) => (other.id === changed.id ? changed : other)),
+    );
+  }
+
   const goToPedal = () => setScreen("pedal");
 
   function openSection(section: Section) {
@@ -203,18 +211,20 @@ export function PedalApp() {
         {screen === "design" && design && (
           <DesignScreen
             design={design}
-            onChange={(changed) =>
-              setDesigns(
-                designs.map((other) =>
-                  other.id === changed.id ? changed : other,
-                ),
-              )
-            }
+            onChange={changeDesign}
+            onGuide={() => setScreen("design-guide")}
             onDelete={() => {
               setDesigns(designs.filter((other) => other !== design));
               setScreen("designs");
             }}
             onBack={() => setScreen("designs")}
+          />
+        )}
+        {screen === "design-guide" && design && (
+          <DesignGuideScreen
+            design={design}
+            onStep={(next) => changeDesign({ ...design, step: next })}
+            onBack={() => setScreen("design")}
           />
         )}
         {screen === "pedal" && (

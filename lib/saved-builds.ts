@@ -110,7 +110,7 @@ function cleanBuilds(saved: unknown): Builds {
 
 /** Returns an empty list if it is not a design. */
 function cleanDesign(saved: unknown): Design[] {
-  const { id, name, parts, pots } = toRecord(saved);
+  const { id, name, parts, pots, step } = toRecord(saved);
   if (typeof id !== "string" || typeof name !== "string") return [];
   const taken = new Set<string>();
   const ids = new Set<number>();
@@ -118,6 +118,7 @@ function cleanDesign(saved: unknown): Design[] {
     {
       id,
       name,
+      step: isIndex(step) ? step : 0,
       parts: (Array.isArray(parts) ? parts : []).filter(
         (part): part is PlacedPart => {
           const { id: partId, type, value, legs } = toRecord(part);

@@ -202,6 +202,7 @@ export const templates: Template[] = [
 export function createDesign(template: Template, id: string): Design {
   return {
     id,
+    step: 0,
     name: template.name === "Leeres Brett" ? "Mein Pedal" : template.name,
     parts: template.parts.map(
       ([type, value, ...legs], index): PlacedPart => ({

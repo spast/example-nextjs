@@ -73,6 +73,8 @@ export type Design = {
   name: string;
   parts: PlacedPart[];
   pots: { ohms: number; taper: Taper }[];
+  /** How many steps of the building guide are done. */
+  step: number;
 };
 
 type Hole = { board: number; row: string; column: number };

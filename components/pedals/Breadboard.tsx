@@ -7,7 +7,6 @@ import {
   isHole,
   parseHole,
   type PlacedPart,
-  partNames,
   stripOf,
 } from "@/lib/breadboard";
 import { formatValue } from "@/config/protoboard";
@@ -50,26 +49,26 @@ function position(hole: { row: string; column: number }): Point {
 type Props = {
   board: number;
   parts: PlacedPart[];
+  /** Names by part id. */
+  names: Map<number, string>;
   selected: number | null;
   /** Legs of the part that is being placed. */
   pending: string[];
-  /** Whether parts react to taps, instead of the holes below. */
-  selectable: boolean;
-  onHole: (hole: string) => void;
-  onPart: (id: number) => void;
+  onHole?: (hole: string) => void;
+  /** Without it, taps on parts go to the holes below. */
+  onPart?: (id: number) => void;
 };
 
 /** One of the two breadboards. Every part is also in the parts list. */
 export function Breadboard({
   board,
   parts,
+  names,
   selected,
   pending,
-  selectable,
   onHole,
   onPart,
 }: Props) {
-  const names = partNames(parts);
   const scroller = useRef<HTMLDivElement>(null);
   const selectedHole = parts
     .find(({ id }) => id === selected)
@@ -81,7 +80,7 @@ export function Breadboard({
     const element = scroller.current;
     if (!element || selectedColumn === undefined) return;
     const x = (selectedColumn / (COLUMNS + 1)) * element.scrollWidth;
-    const margin = 40;
+    const margin = 80;
     if (
       x < element.scrollLeft + margin ||
       x > element.scrollLeft + element.clientWidth - margin
@@ -99,7 +98,7 @@ export function Breadboard({
       matrix.inverse(),
     );
     const hole = holeAt(board, x / PITCH, y / PITCH);
-    if (hole) onHole(hole);
+    if (hole) onHole?.(hole);
   }
 
   function find(leg: string) {
@@ -110,10 +109,10 @@ export function Breadboard({
   return (
     <div ref={scroller} className="board-scroller">
       <svg
-        className="breadboard"
+        className={onHole ? "breadboard breadboard-active" : "breadboard"}
         viewBox={`0 -14 ${WIDTH} ${HEIGHT * PITCH + 24}`}
         aria-hidden="true"
-        onClick={tap}
+        onClick={onHole && tap}
       >
         <rect
           className="breadboard-body"
@@ -186,10 +185,10 @@ export function Breadboard({
             <g
               key={part.id}
               className={`breadboard-part ${selected === part.id ? "breadboard-part-selected" : ""}`}
-              pointerEvents={selectable ? undefined : "none"}
+              pointerEvents={onPart ? undefined : "none"}
               onClick={(event) => {
                 event.stopPropagation();
-                onPart(part.id);
+                onPart?.(part.id);
               }}
             >
               <PartShape
@@ -267,12 +266,18 @@ function PartShape({ part, ends, name }: PartShapeProps) {
   }
   if (type === "npn" || type === "njf") {
     const middle = second;
+    const third = ends[2];
+    // The flat side is at the back if the legs are the other way round.
+    const isReversed = third !== null && first.x > third.x;
     return (
       <g>
         <Legs ends={ends} />
         <path
           className="breadboard-chip"
           d={`M${middle.x - 12} ${middle.y + 3}V${middle.y - 4}Q${middle.x} ${middle.y - 14} ${middle.x + 12} ${middle.y - 4}V${middle.y + 3}Z`}
+          transform={
+            isReversed ? `rotate(180 ${middle.x} ${middle.y - 2})` : undefined
+          }
         />
         <text className="breadboard-chip-text" x={middle.x} y={middle.y}>
           {name}
