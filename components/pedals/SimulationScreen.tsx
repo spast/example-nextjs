@@ -45,9 +45,10 @@ export function SimulationScreen({ pedal, mods, onBack }: Props) {
       <ModList mods={mods} />
       <SimulationView key={index} simulation={views[index]} mods={mods} />
       <p className="pedal-caption pedal-license">
-        Vereinfachte Simulation mit typischen Bauteilwerten, kein Ersatz für
-        eine Messung. Gerechnet mit 9 V und einem Sinuston. Dioden und LEDs
-        leuchten hier heller als in echt. Schaltung von Cleveland Music Co.,{" "}
+        {views[index].note} Vereinfachte Simulation mit typischen Bauteilwerten,
+        kein Ersatz für eine Messung. Gerechnet mit einem Sinuston. Dioden und
+        LEDs leuchten hier heller als in echt. Schaltung von Cleveland Music
+        Co.,{" "}
         <a
           href="https://creativecommons.org/licenses/by-sa/4.0/deed.de"
           target="_blank"

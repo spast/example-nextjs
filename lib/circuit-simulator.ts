@@ -27,6 +27,8 @@ export type Netlist = {
   input: string;
   output: string;
   supply: string;
+  /** 9 by default. */
+  supplyVolts?: number;
   elements: CircuitElement[];
 };
 
@@ -56,20 +58,24 @@ const DIODES: Record<string, { is: number; n: number }> = {
   SM5817: { is: 3.17e-5, n: 1.373 },
   led: { is: 9.32e-11, n: 3.73 },
 };
-const OPAMPS: Record<string, { gbw: number; slew: number; supply: number }> = {
-  NE5532: { gbw: 1e7, slew: 9e6, supply: 8e-3 },
-  LM1458: { gbw: 1e6, slew: 5e5, supply: 2.3e-3 },
-  RC4580: { gbw: 1.2e7, slew: 5e6, supply: 6e-3 },
+/** The headroom is how close the output gets to the supply voltages. */
+const OPAMPS: Record<
+  string,
+  { gbw: number; slew: number; supply: number; headroom: number }
+> = {
+  NE5532: { gbw: 1e7, slew: 9e6, supply: 8e-3, headroom: 1.5 },
+  LM1458: { gbw: 1e6, slew: 5e5, supply: 2.3e-3, headroom: 1.5 },
+  RC4580: { gbw: 1.2e7, slew: 5e6, supply: 6e-3, headroom: 1.5 },
+  MCP6024: { gbw: 1e7, slew: 7e6, supply: 2e-3, headroom: 0.02 },
 };
 const NPN = { is: 6.73e-15, betaF: 200, betaR: 0.74 };
 const JFET = { threshold: -1.8, beta: 9e-4, is: 1e-14 };
 const MOSFET = { threshold: 1.05, k: 5, is: 1e-13 };
-/** How close an op amp gets to its supply voltages. */
-const HEADROOM = 1.5;
 const CLAMP = 1e8;
 const VT = 0.02585;
 const GMIN = 1e-12;
-const SUPPLY = { volts: 9, conductance: 10 };
+const SUPPLY_VOLTS = 9;
+const SUPPLY_CONDUCTANCE = 10;
 const SOURCE_CONDUCTANCE = 1e-4;
 const LOAD_CONDUCTANCE = 1e-6;
 
@@ -94,6 +100,7 @@ export class CircuitSimulator {
   private readonly inputNode: number;
   private readonly outputNode: number;
   private readonly supplyNode: number;
+  private readonly supplyVolts: number;
 
   private controls: Controls;
   private x: Float64Array;
@@ -141,6 +148,7 @@ export class CircuitSimulator {
     this.inputNode = nodeIndex(netlist.input);
     this.outputNode = nodeIndex(netlist.output);
     this.supplyNode = nodeIndex(netlist.supply);
+    this.supplyVolts = netlist.supplyVolts ?? SUPPLY_VOLTS;
     this.x = new Float64Array(rows);
     this.previous = new Float64Array(rows);
     this.beforePrevious = new Float64Array(rows);
@@ -333,7 +341,7 @@ export class CircuitSimulator {
     for (const { a, b, farads } of this.capacitors) {
       this.conductance(a, b, farads * capacitorFactor, base);
     }
-    this.conductance(this.supplyNode, 0, SUPPLY.conductance, base);
+    this.conductance(this.supplyNode, 0, SUPPLY_CONDUCTANCE, base);
     this.conductance(this.inputNode, 0, SOURCE_CONDUCTANCE, base);
     this.conductance(this.outputNode, 0, LOAD_CONDUCTANCE, base);
   }
@@ -358,7 +366,7 @@ export class CircuitSimulator {
     for (let iteration = 0; iteration < 60 && !converged; iteration++) {
       this.matrix.set(this.base);
       this.rhs.fill(0);
-      this.current(0, this.supplyNode, SUPPLY.volts * SUPPLY.conductance);
+      this.current(0, this.supplyNode, this.supplyVolts * SUPPLY_CONDUCTANCE);
       this.current(0, this.inputNode, input * SOURCE_CONDUCTANCE);
       for (const { a, b, farads } of this.capacitors) {
         const last =
@@ -497,7 +505,7 @@ export class CircuitSimulator {
 
   private stampOpamps(index: number, h: number) {
     const { nodes, value } = this.netlist.elements[index];
-    const { gbw, slew, supply } = OPAMPS[value as string];
+    const { gbw, slew, supply, headroom } = OPAMPS[value as string];
     const [negative, positive] = [nodes[3], nodes[7]];
     const n = this.size;
     const firstRow = this.opampRows.get(index) ?? 0;
@@ -508,10 +516,10 @@ export class CircuitSimulator {
     this.current(positive, negative, idle - idleG * across);
 
     // Below twice the headroom, the output can only be in the middle.
-    const starved = across < 2 * HEADROOM;
+    const starved = across < 2 * headroom;
     const middle = (this.voltage(positive) + this.voltage(negative)) / 2;
-    const high = starved ? middle : this.voltage(positive) - HEADROOM;
-    const low = starved ? middle : this.voltage(negative) + HEADROOM;
+    const high = starved ? middle : this.voltage(positive) - headroom;
+    const low = starved ? middle : this.voltage(negative) + headroom;
     for (const [half, out, minus, plus] of [
       [0, nodes[0], nodes[1], nodes[2]],
       [1, nodes[6], nodes[5], nodes[4]],
@@ -626,7 +634,7 @@ export class CircuitSimulator {
           nodes.forEach((node, pin) => {
             let amps = 0;
             if (node === this.supplyNode) {
-              amps = (SUPPLY.volts - v[pin]) * SUPPLY.conductance;
+              amps = (this.supplyVolts - v[pin]) * SUPPLY_CONDUCTANCE;
             } else if (node === this.inputNode) {
               amps = (input - v[pin]) * SOURCE_CONDUCTANCE;
             } else if (node === this.outputNode) {

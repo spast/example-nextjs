@@ -137,6 +137,7 @@ export function SimulationView({ simulation, mods }: Props) {
     const pins = circuit.elements
       .filter(isClippingDiode)
       .flatMap((element) => element.pins);
+    if (pins.length === 0) return;
     const center = (axis: 0 | 1) =>
       pins.reduce((sum, pin) => sum + pin[axis], 0) / pins.length;
     scrollToShare(
@@ -429,14 +430,16 @@ export function SimulationView({ simulation, mods }: Props) {
             <dt>Mittelwert</dt>
             <dd>{reading ? formatUnit(reading.mean, unit) : "…"}</dd>
           </div>
-          <div>
-            <dt>Clipping-Dioden leiten</dt>
-            <dd>
-              {reading
-                ? `${Math.round(reading.clipping * 100)} % der Zeit`
-                : "…"}
-            </dd>
-          </div>
+          {circuit?.elements.some(isClippingDiode) && (
+            <div>
+              <dt>Clipping-Dioden leiten</dt>
+              <dd>
+                {reading
+                  ? `${Math.round(reading.clipping * 100)} % der Zeit`
+                  : "…"}
+              </dd>
+            </div>
+          )}
         </dl>
         <p className="pedal-caption" role="status">
           {status === "failed"
@@ -447,26 +450,28 @@ export function SimulationView({ simulation, mods }: Props) {
         </p>
       </section>
 
-      <section className="pedal-card simulation-card">
-        <h2 className="pedal-heading-small">Regler</h2>
-        {knobs.map(({ element, label, start = 50 }) => (
-          <Knob
-            key={element}
-            label={label}
-            value={turns[element] ?? start}
-            onChange={(value) => setTurns({ ...turns, [element]: value })}
-          />
-        ))}
-        {switches.map(({ element, label, choices: options }) => (
-          <ChipGroup
-            key={element}
-            label={label}
-            options={options.map((option) => option.label)}
-            selected={choices[element] ?? 0}
-            onSelect={(index) => setChoices({ ...choices, [element]: index })}
-          />
-        ))}
-      </section>
+      {knobs.length + switches.length > 0 && (
+        <section className="pedal-card simulation-card">
+          <h2 className="pedal-heading-small">Regler</h2>
+          {knobs.map(({ element, label, start = 50 }) => (
+            <Knob
+              key={element}
+              label={label}
+              value={turns[element] ?? start}
+              onChange={(value) => setTurns({ ...turns, [element]: value })}
+            />
+          ))}
+          {switches.map(({ element, label, choices: options }) => (
+            <ChipGroup
+              key={element}
+              label={label}
+              options={options.map((option) => option.label)}
+              selected={choices[element] ?? 0}
+              onSelect={(index) => setChoices({ ...choices, [element]: index })}
+            />
+          ))}
+        </section>
+      )}
 
       <section className="pedal-card simulation-card">
         <h2 className="pedal-heading-small">Signal</h2>

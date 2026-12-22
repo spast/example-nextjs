@@ -47,6 +47,8 @@ export type Simulation = {
   knobs: Knob[];
   switches: Switch[];
   probes: { label: string; element: string; pin: number }[];
+  /** What the simulation leaves out. */
+  note?: string;
 };
 
 const load = (file: Promise<{ default: unknown }>) =>
@@ -154,6 +156,23 @@ export const simulations: Partial<Record<string, Simulation[]>> = {
         { label: "Nach dem Transistor", element: "Q1", pin: 0 },
         { label: "Mittelspannung VC", element: "C11", pin: 0 },
       ],
+    },
+  ],
+  digital: [
+    {
+      label: "Linker Kanal",
+      load: () => load(import("./digital.json")),
+      knobs: [],
+      switches: [],
+      probes: [
+        { label: "Ausgang", element: "C9", pin: 1 },
+        { label: "Eingang", element: "C2", pin: 0 },
+        { label: "Vor dem Daisy Seed", element: "IC1", pin: 0 },
+        { label: "Nach dem Daisy Seed", element: "R7", pin: 0 },
+        { label: "Nach dem Höhenfilter", element: "C7", pin: 0 },
+        { label: "Nach dem Ausgangspuffer", element: "IC1", pin: 6 },
+      ],
+      note: "Gerechnet ist die analoge Schaltung rund um das Daisy Seed, für den linken Kanal. Der rechte ist gleich aufgebaut. Das Daisy Seed reicht das Signal hier unverändert durch, der Effekt aus deinem Programm fehlt.",
     },
   ],
 };

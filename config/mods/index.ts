@@ -1,5 +1,6 @@
 import { type BoardPart, pot } from "@/config/boards";
 import type { SimulatedCircuit } from "@/config/simulations";
+import digitalBom from "./digital-bom.json";
 import doubleOverdriveBom from "./double-overdrive-bom.json";
 import fourStageFuzzBom from "./four-stage-fuzz-bom.json";
 import mosfetOverdriveBom from "./mosfet-overdrive-bom.json";
@@ -34,6 +35,8 @@ export type ModSelection = Partial<Record<string, string>>;
 type Complaint = {
   label: string;
   circuit?: number;
+  /** Said instead of suggestions, if no mod helps. */
+  advice?: string;
   suggestions: { option: string; mod: string; effect: string }[];
 };
 
@@ -237,6 +240,26 @@ export const modOptions: Partial<Record<string, ModOption[]>> = {
         "4,7 kΩ": 4700,
         "22 kΩ": 22000,
         "47 kΩ": 47000,
+      }),
+    },
+  ],
+  digital: [
+    {
+      title: "Kondensatoren C8 und C11",
+      effort: LARGE,
+      ...values(["C8", "C11"], "2,2 µF", {
+        "4,7 nF": 4.7e-9,
+        "2,2 nF": 2.2e-9,
+        "1 nF": 1e-9,
+      }),
+    },
+    {
+      title: "Kondensatoren C7 und C10",
+      effort: SMALL,
+      ...values(["C7", "C10"], "2,2 nF", {
+        "10 nF": 10e-9,
+        "15 nF": 15e-9,
+        "22 nF": 22e-9,
       }),
     },
   ],
@@ -527,12 +550,49 @@ export const complaints: Partial<Record<string, Complaint[]>> = {
       ],
     },
   ],
+  digital: [
+    {
+      label: "Zu matschig",
+      suggestions: [
+        {
+          option: "C8",
+          mod: "2,2 nF",
+          effect:
+            "Nimmt am Ausgang Bass weg, auch vom Effekt. Mit 4,7 nF ist es dezenter, 1 nF klingt schon dünn. Tausche beide, sonst klingen links und rechts verschieden.",
+        },
+      ],
+    },
+    {
+      label: "Zu schrill",
+      suggestions: [
+        {
+          option: "C7",
+          mod: "15 nF",
+          effect:
+            "Nimmt am Ausgang Höhen weg, auch vom Effekt. 10 nF ist dezenter, 22 nF dunkler. Tausche beide, sonst klingen links und rechts verschieden.",
+        },
+      ],
+    },
+    {
+      label: "Zu dumpf oder zu dünn",
+      advice:
+        "Dafür gibt es hier keinen Umbau. Die Schaltung lässt Bass und Höhen schon fast ungeschwächt durch. Dreh am Regler oder ändere das Programm.",
+      suggestions: [],
+    },
+    {
+      label: "Effekt gefällt mir nicht",
+      advice:
+        "Den Effekt macht das Programm auf dem Daisy Seed. Spiele ein anderes auf, dafür musst du nichts löten. Wie das geht, steht in der Lötanleitung unter „Effekt aufspielen“.",
+      suggestions: [],
+    },
+  ],
 };
 
 const boms: Partial<Record<string, string[][]>> = {
   "mosfet-overdrive": mosfetOverdriveBom,
   "four-stage-fuzz": fourStageFuzzBom,
   "double-overdrive": doubleOverdriveBom,
+  digital: digitalBom,
 };
 
 /** All chosen mods, or only those of one circuit. */
@@ -578,14 +638,18 @@ export function applyMods(
 
 /** The parts list to order the board with, as CSV. */
 export function createBom(pedalId: string, mods: Mod[]) {
-  const rows = boms[pedalId]?.map((row) => {
-    const [, designators, footprint] = row;
-    const order = mods.find(({ values }) =>
-      designators.split(",").every((id) => id in values),
-    )?.order;
-    return order
-      ? [order.name, designators, order.footprint ?? footprint]
-      : row;
+  const rows = boms[pedalId]?.flatMap(([name, designators, footprint]) => {
+    let rest = designators.split(",");
+    const changed: string[][] = [];
+    for (const { values, order } of mods) {
+      const ids = rest.filter((id) => id in values);
+      if (!order || ids.length === 0) continue;
+      changed.push([order.name, ids.join(), order.footprint ?? footprint]);
+      rest = rest.filter((id) => !ids.includes(id));
+    }
+    return rest.length > 0
+      ? [[name, rest.join(), footprint], ...changed]
+      : changed;
   });
   return rows
     ?.map((row) =>

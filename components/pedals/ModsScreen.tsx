@@ -85,6 +85,11 @@ export function ModsScreen({
           onSelect={(index) => setAnswer(answers[index])}
         />
       </section>
+      {complaint?.advice && (
+        <section className="pedal-card simulation-card">
+          <p className="pedal-text-small">{complaint.advice}</p>
+        </section>
+      )}
       {cards.map(({ option, effect, suggested }) => {
         const { id, title, original, effort } = option;
         const labels = [original, ...option.mods.map(({ label }) => label)];
@@ -132,8 +137,8 @@ export function ModsScreen({
         </button>
       </ModList>
       <p className="pedal-caption">
-        Berechnet mit typischen Bauteilwerten. Noch niemand hat diese Umbauten
-        für diese Anleitung nachgebaut oder angehört.
+        {views[circuit].note} Berechnet mit typischen Bauteilwerten. Noch
+        niemand hat diese Umbauten für diese Anleitung nachgebaut oder angehört.
       </p>
     </div>
   );
