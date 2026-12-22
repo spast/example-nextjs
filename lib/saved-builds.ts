@@ -1,6 +1,6 @@
-import { boards } from "@/config/boards";
+import { getParts } from "@/config/boards";
 import { type ModSelection, modOptions } from "@/config/mods";
-import { type PartSettings, parts as generalParts } from "@/config/parts";
+import type { PartSettings } from "@/config/parts";
 import { pedals } from "@/config/pedals";
 import { partOptions, POT_VALUES } from "@/config/protoboard";
 import { getPrograms } from "@/config/programs";
@@ -67,7 +67,7 @@ function cleanBuilds(saved: unknown): Builds {
     builds.designs = source.designs.flatMap(cleanDesign);
   }
   for (const { id } of pedals) {
-    const parts = boards[id]?.parts ?? generalParts;
+    const parts = getParts(id);
 
     const step = toRecord(source.progress)[id];
     if (isIndex(step)) {

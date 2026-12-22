@@ -6,7 +6,10 @@ import { BoardCredit } from "@/components/pedals/BoardCredit";
 import { ImageViewer } from "@/components/pedals/ImageViewer";
 import { BomDownload } from "@/components/pedals/BomDownload";
 import { ModList } from "@/components/pedals/ModList";
+import { Perfboard } from "@/components/pedals/Perfboard";
 import { ProgressBar } from "@/components/pedals/ProgressBar";
+import { WiringPlan } from "@/components/pedals/WiringPlan";
+import { getLayout } from "@/config/layouts";
 import type { Mod } from "@/config/mods";
 import type { Step } from "@/config/steps";
 
@@ -29,7 +32,9 @@ export function StepsScreen({
   onPrevious,
   onNext,
 }: Props) {
-  const { title, text, warning, image, link } = steps[step];
+  const { title, text, warning, image, link, board, items, hasWiring } =
+    steps[step];
+  const layout = getLayout(pedalId);
   const root = useRef<HTMLDivElement>(null);
 
   // Every step starts scrolled to the top.
@@ -56,7 +61,16 @@ export function StepsScreen({
           <ImageViewer key={step} image={image} kind="Platine" />
           <BoardCredit change="verkleinert" />
         </div>
-      ) : (
+      ) : board && layout ? (
+        <Perfboard
+          key={step}
+          board={layout.board}
+          side={board.side}
+          installed={new Set([...board.earlier, ...board.parts])}
+          marked={new Set(board.parts)}
+          hasBoard
+        />
+      ) : hasWiring ? null : (
         <div className="pedal-photo pedal-photo-tall">
           Foto: Bauteil auf der Platine
         </div>
@@ -78,6 +92,14 @@ export function StepsScreen({
           </a>
         )}
       </div>
+      {items && items.length > 0 && (
+        <ul className="pedal-card step-items">
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      )}
+      {hasWiring && <WiringPlan pedalId={pedalId} />}
       {step === 0 && mods.length > 0 && (
         <ModList mods={mods}>
           <BomDownload pedalId={pedalId} mods={mods} />

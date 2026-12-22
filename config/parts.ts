@@ -18,7 +18,11 @@ export type PartKind =
   | "daisy"
   | "momentary"
   | "diode"
-  | "ribbon";
+  | "ribbon"
+  // Only on the boards in config/layouts.
+  | "chip"
+  | "inductor"
+  | "rotary";
 
 type Choice = {
   label: string;
@@ -34,6 +38,8 @@ export type Part = {
   label: string;
   description: string;
   properties: { label: string; value: string }[];
+  /** Color bands, or what is printed on the part. */
+  marking?: string[];
   control?:
     | { kind: "choices"; label: string; choices: Choice[] }
     | {

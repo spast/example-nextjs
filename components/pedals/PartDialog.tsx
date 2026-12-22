@@ -61,7 +61,11 @@ export function PartDialog({
           viewBox="-70 -42 140 84"
           aria-hidden="true"
         >
-          <PartGraphic kind={part.kind} setting={setting} />
+          <PartGraphic
+            kind={part.kind}
+            setting={setting}
+            marking={part.marking}
+          />
         </svg>
         <p className="pedal-text pedal-text-strong">{part.description}</p>
         <dl className="part-dialog-properties">

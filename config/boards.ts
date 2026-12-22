@@ -1,4 +1,5 @@
 import type { Schematic } from "@/config/circuits";
+import { getLayoutParts } from "@/config/layouts/parts";
 import { type Part, type PartKind, parts } from "@/config/parts";
 
 // Parts to solder by hand on the boards by Cleveland Music Co., with positions
@@ -506,10 +507,10 @@ export const boards: Partial<Record<string, Board>> = {
         id: "footswitch",
         label: "2 Fußschalter",
         description:
-          "Je einer pro Overdrive. Der Plan für die Umschaltung fehlt in der Quelle noch.",
+          "Je einer pro Overdrive. Unsere Verdrahtung steht beim Schaltplan.",
         properties: [
-          { label: "Typ", value: "Steht noch nicht fest" },
-          { label: "Üblich", value: "3PDT, wie hier gezeigt" },
+          { label: "Typ", value: "3PDT, wie hier gezeigt" },
+          { label: "Quelle", value: "Nennt noch keinen Typ" },
         ],
       }),
       part("enclosure", {
@@ -752,3 +753,8 @@ export const boards: Partial<Record<string, Board>> = {
     ],
   },
 };
+
+/** Everything on the parts list of a pedal. */
+export function getParts(pedalId: string): BoardPart[] {
+  return boards[pedalId]?.parts ?? getLayoutParts(pedalId);
+}

@@ -1,4 +1,5 @@
 import { BoardPartGraphic } from "@/components/pedals/BoardPartGraphic";
+import { BAND_COLORS } from "@/components/pedals/bandColors";
 import type { PartKind } from "@/config/parts";
 
 const RESISTOR_BANDS = [
@@ -26,10 +27,12 @@ const SCALES: Partial<Record<PartKind, number>> = {
 type Props = {
   kind: PartKind;
   setting: number;
+  /** Color bands, or what is printed on the part. */
+  marking?: string[];
 };
 
 /** Drawing of a part, centered on the origin and roughly 80 units wide. */
-export function PartGraphic({ kind, setting }: Props) {
+export function PartGraphic({ kind, setting, marking }: Props) {
   switch (kind) {
     case "board":
       return (
@@ -66,7 +69,11 @@ export function PartGraphic({ kind, setting }: Props) {
         <g>
           <path className="part-lead" d="M-36 0H36" />
           <rect x="-21" y="-8" width="42" height="16" rx="6" fill="#d9b98a" />
-          {[...RESISTOR_BANDS[setting], "#c9a23a"].map((color, index) => (
+          {[
+            ...(marking?.map((band) => BAND_COLORS[band]) ??
+              RESISTOR_BANDS[setting]),
+            "#c9a23a",
+          ].map((color, index) => (
             <rect
               key={index}
               className="part-animated"
@@ -85,7 +92,7 @@ export function PartGraphic({ kind, setting }: Props) {
           <path className="part-lead" d="M-13 8V26M13 8V26" />
           <rect x="-22" y="-16" width="44" height="26" rx="4" fill="#b8372f" />
           <text className="part-print" y="2">
-            {CAPACITOR_CODES[setting]}
+            {marking?.[0] ?? CAPACITOR_CODES[setting]}
           </text>
         </g>
       );
@@ -127,9 +134,9 @@ export function PartGraphic({ kind, setting }: Props) {
             stroke="#6f6861"
           />
           <text className="part-print part-print-small" y="-4">
-            {setting === 1 ? "BC547" : "2N3904"}
+            {marking?.[0] ?? (setting === 1 ? "BC547" : "2N3904")}
           </text>
-          {[...TRANSISTOR_PINS[setting]].map((pin, index) => (
+          {[...(marking?.[1] ?? TRANSISTOR_PINS[setting])].map((pin, index) => (
             <text
               key={pin}
               className="part-mark part-mark-small part-animated"
@@ -232,6 +239,60 @@ export function PartGraphic({ kind, setting }: Props) {
               />
             )),
           )}
+        </g>
+      );
+    case "chip":
+      return (
+        <g>
+          <path
+            className="part-lead"
+            d="M-24 -20V20M-8 -20V20M8 -20V20M24 -20V20"
+          />
+          <rect
+            x="-34"
+            y="-14"
+            width="68"
+            height="28"
+            rx="3"
+            fill="#35312e"
+            stroke="#6f6861"
+          />
+          <path d="M-34 -5a5 5 0 0 1 0 10" fill="#6f6861" />
+          <circle cx="-25" cy="9" r="2" fill="#d6d0c9" />
+          <text className="part-print part-print-small" x="4" y="2">
+            {marking?.[0]}
+          </text>
+        </g>
+      );
+    case "inductor":
+      return (
+        <g>
+          <path className="part-lead" d="M-12 10V28M12 10V28" />
+          <rect x="-22" y="-22" width="44" height="34" rx="8" fill="#4f7a5c" />
+          <path
+            d="M-14 -16V6M-7 -16V6M0 -16V6M7 -16V6M14 -16V6"
+            stroke="#c98a4b"
+            strokeWidth="3"
+          />
+        </g>
+      );
+    case "rotary":
+      return (
+        <g>
+          {Array.from({ length: 12 }, (_, index) => (
+            <rect
+              key={index}
+              x="-2"
+              y="-32"
+              width="4"
+              height="9"
+              fill="#d9d5cf"
+              transform={`rotate(${index * 30})`}
+            />
+          ))}
+          <circle r="25" fill="#35312e" stroke="#6f6861" />
+          <circle r="7" fill="#c9c4bd" />
+          <path className="part-pointer" d="M0 -8V-20" />
         </g>
       );
     case "enclosure":

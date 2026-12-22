@@ -27,7 +27,7 @@ const sections: {
   {
     id: "parts",
     label: "Platine und Teile",
-    description: "Teileliste abhaken, Platine bestellen",
+    description: "Platine ansehen, Teileliste abhaken",
   },
   {
     id: "steps",

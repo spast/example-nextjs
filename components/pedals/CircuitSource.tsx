@@ -29,7 +29,7 @@ export function CircuitSource({ circuit }: Props) {
       >
         {circuit.license
           ? "Originaldateien auf GitHub"
-          : "LTspice-Schaltplan auf GitHub"}
+          : "Simulationsmodell auf GitHub"}
         <IconArrowExternal />
       </a>
     </div>

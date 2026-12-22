@@ -14,7 +14,7 @@ export function PartValues({ circuit }: Props) {
           <p className="pedal-text-small">Nach dem Vorbild {circuit.model}</p>
         )}
       </div>
-      {circuit.groups.map(({ label, items }) => (
+      {circuit.groups?.map(({ label, items }) => (
         <div key={label} className="pedal-values-group">
           <h3 className="pedal-label">{label}</h3>
           <ul className={items.every(isShort) ? "pedal-values-short" : ""}>

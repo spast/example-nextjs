@@ -1,4 +1,13 @@
+import type { BoardSide } from "@/components/pedals/Perfboard";
 import { CLEVELAND, type Schematic } from "@/config/circuits";
+import { getLayout, holeName, isTerminal, voltages } from "@/config/layouts";
+import {
+  boardSize,
+  describePins,
+  getLayoutParts,
+  terminalName,
+} from "@/config/layouts/parts";
+import type { PartKind } from "@/config/parts";
 import { FLASHER_URL } from "@/config/programs";
 
 export type Step = {
@@ -8,39 +17,16 @@ export type Step = {
   /** Board image by Cleveland Music Co. See public/pedals/boards/README.md. */
   image?: Schematic;
   link?: { label: string; href: string };
+  /** One of our own boards, with the parts of this step. */
+  board?: { side: BoardSide; parts: string[]; earlier: string[] };
+  /** What to solder where. */
+  items?: string[];
+  /** Shows the wiring of jacks, power and footswitch. */
+  hasWiring?: boolean;
 };
 
 const POWER_WARNING =
   "Nur 9-V-Netzteile für Effektpedale mit Minus in der Mitte verwenden.";
-
-const defaultSteps: Step[] = [
-  {
-    title: "Widerstände einlöten",
-    text: "Beginne mit den flachsten Bauteilen. Beine durchstecken, leicht umbiegen, löten, Überstand abknipsen.",
-  },
-  {
-    title: "Kondensatoren einlöten",
-    text: "Folienkondensatoren haben keine Polung. Vergleiche den aufgedruckten Wert mit dem Bestückungsplan.",
-  },
-  {
-    title: "Elko einlöten",
-    text: "Der Elko hat eine Polung. Der Streifen auf dem Gehäuse und das kürzere Bein zeigen auf Minus.",
-    warning: "Falsch herum eingelötet kann der Elko kaputtgehen.",
-  },
-  {
-    title: "Transistor einlöten",
-    text: "Die flache Seite zeigt zur Markierung auf der Platine. Zügig löten und nicht zu lange heizen.",
-  },
-  {
-    title: "Poti, Buchsen, Schalter",
-    text: "Poti auf die Platine setzen, dann Klinkenbuchsen, DC-Buchse und Fußschalter nach dem Verdrahtungsplan anschließen.",
-  },
-  {
-    title: "Testen",
-    text: "Netzteil, Gitarre und Verstärker anschließen und den Schalter treten. Kein Ton? Dann hilft die Fehlersuche unter Grundlagen.",
-    warning: POWER_WARNING,
-  },
-];
 
 function board(
   name: string,
@@ -76,8 +62,9 @@ const testStep: Step = {
 // The source has no wiring diagram for the jacks and the footswitch.
 function wiringStep(plus: string): Step {
   return {
+    hasWiring: true,
     title: "Buchsen und Fußschalter verdrahten",
-    text: `Die Platine hat vier Anschlüsse. IN und OUT gehen an den Fußschalter, ${plus} an Plus der DC-Buchse und GND an die Masse aller Buchsen. Die Quelle enthält dafür keinen Verdrahtungsplan. Nimm einen Standardplan für True Bypass mit 3PDT-Schalter.`,
+    text: `Die Platine hat vier Anschlüsse. IN und OUT gehen an den Fußschalter, ${plus} an Plus der DC-Buchse und GND an die Masse aller Buchsen. Die Quelle enthält dafür keinen Verdrahtungsplan. Der hier ist unser eigener.`,
     warning:
       "Bei Effektpedalen liegt Plus außen am Stecker und Minus in der Mitte. Prüfe die Kontakte der DC-Buchse mit dem Multimeter.",
   };
@@ -155,7 +142,8 @@ const stepsByPedal: Partial<Record<string, Step[]>> = {
     },
     {
       title: "Buchsen und Fußschalter verdrahten",
-      text: "Hier hat die Quelle eine Lücke: Die Pläne für Buchsen, Stromversorgung und Umschaltung fehlen noch. Bekannt sind nur die Anschlüsse. E_I und E_O sind Ein- und Ausgang des ersten Overdrives, W_I und W_O die des zweiten, dazu kommen +V und GND. Ohne Erfahrung im Verdrahten warte lieber auf die fehlenden Pläne.",
+      hasWiring: true,
+      text: "Die Quelle hat dafür noch keinen Plan, dieser hier ist unser eigener und nicht nachgebaut. E_I und E_O sind Ein- und Ausgang des ersten Overdrives, W_I und W_O die des zweiten. Jeder bekommt einen eigenen Fußschalter.",
       warning:
         "Diese Platine hat keinen Verpolschutz. Setze eine Schottky-Diode wie die SM5817 in die Plusleitung, bevor du ein Netzteil anschließt.",
     },
@@ -207,6 +195,142 @@ const stepsByPedal: Partial<Record<string, Step[]>> = {
   ],
 };
 
+const PART_STEPS: {
+  title: string;
+  kinds: PartKind[];
+  text: string;
+  warning?: string;
+}[] = [
+  {
+    title: "Widerstände einlöten",
+    kinds: ["resistors"],
+    text: "Beine durchstecken, leicht umbiegen, löten, Überstand abknipsen. Miss jeden Wert vorher mit dem Multimeter.",
+  },
+  {
+    title: "Dioden einlöten",
+    kinds: ["diode"],
+    text: "Dioden haben eine Polung. Der Ring gehört in das Loch, das hier mit Ring angegeben ist.",
+    warning: "Eine verdrehte Diode sperrt in der falschen Richtung.",
+  },
+  {
+    title: "IC-Sockel einlöten",
+    kinds: ["chip"],
+    text: "Löte nur die Sockel ein, mit der Kerbe wie im Bild. Die ICs steckst du erst nach dem ersten Test hinein.",
+  },
+  {
+    title: "Kondensatoren einlöten",
+    kinds: ["capacitors"],
+    text: "Diese Kondensatoren haben keine Polung. Vergleiche den Aufdruck mit der Teileliste.",
+  },
+  {
+    title: "Transistoren einlöten",
+    kinds: ["transistor"],
+    text: "Die flache Seite zeigt wie im Bild. Vergleiche die Reihenfolge der Beine mit dem Datenblatt, sie kann je nach Hersteller abweichen. Zügig löten.",
+  },
+  {
+    title: "Elkos und große Teile einlöten",
+    kinds: ["trimmer", "electrolytic", "inductor"],
+    text: "Elkos haben eine Polung. Das längere Bein ist Plus, der Streifen auf dem Gehäuse zeigt Minus.",
+    warning: "Falsch herum eingelötet kann ein Elko kaputtgehen.",
+  },
+];
+
+/** Guide for one of our own boards. */
+function createLayoutSteps(pedalId: string): Step[] {
+  const layout = getLayout(pedalId);
+  if (!layout) return [];
+  const { board } = layout;
+  const { columns, rows, wires } = board;
+  const list = getLayoutParts(pedalId);
+  const lastRow = String.fromCharCode(64 + rows);
+  const earlier: string[] = [];
+  const steps: Step[] = [
+    {
+      title: "Platine vorbereiten",
+      text: `Schneide eine Lochrasterplatine mit einzelnen Lötpunkten auf ${columns} × ${rows} Löcher zu (${boardSize(pedalId).toLowerCase()}). Beschrifte die Reihen mit A bis ${lastRow} und die Spalten mit 1 bis ${columns}. C5 heißt dann: Reihe C, Spalte 5.`,
+      warning:
+        "Diese Platine ist unser eigener Entwurf. Die Verbindungen sind geprüft und die Schaltung ist simuliert, aber noch niemand hat sie nachgebaut.",
+      board: { side: "parts", parts: [], earlier: [] },
+    },
+  ];
+  for (const { title, kinds, text, warning } of PART_STEPS) {
+    const lines = list.filter(({ kind }) => kinds.includes(kind));
+    if (lines.length === 0) continue;
+    const names = lines.flatMap(({ members }) => members);
+    steps.push({
+      title,
+      text,
+      warning,
+      board: { side: "parts", parts: names, earlier: [...earlier] },
+      items: lines.flatMap(({ label, members }) =>
+        members.flatMap((name) => {
+          const part = board.parts.find((other) => other.name === name);
+          const value = label.replace(/^\d+ × /, "").replace(/^\S+ /, "");
+          return part ? [`${name}, ${value}: ${describePins(part)}`] : [];
+        }),
+      ),
+    });
+    earlier.push(...names);
+  }
+  steps.push({
+    title: "Verbindungen löten",
+    text: `Drehe die Platine um. Folge den grauen Bahnen mit blankem Draht oder abgeknipsten Beinen und verlöte sie an jedem Punkt.${wires.length > 0 ? " Danach kommen die isolierten Drähte, im Bild farbig und nummeriert." : ""}`,
+    warning:
+      "Das Bild ist gespiegelt, so wie du die Platine von hinten siehst. Bahnen, die sich nicht treffen, dürfen sich nicht berühren.",
+    board: { side: "solder", parts: [], earlier: [] },
+    items: wires.map(
+      ({ from, to }, index) =>
+        `Draht ${index + 1}: ${holeName(from)} → ${holeName(to)}`,
+    ),
+  });
+  const controls = board.parts.filter(
+    (part) => isTerminal(part) && part.at[1] === 0,
+  );
+  const hasRotary = list.some(({ kind }) => kind === "rotary");
+  steps.push(
+    {
+      title: "Regler anschließen",
+      text: `Verbinde jeden Regler mit isoliertem Draht. Bein 1 ist links, wenn du von vorn auf die Achse schaust und die Beine nach unten zeigen.${hasRotary ? " Beim Drehschalter gehören Mitte und Kontakte 1 bis 4 je zu einer Ebene." : ""}`,
+      board: {
+        side: "parts",
+        parts: controls.map(({ name }) => name),
+        earlier: [...earlier],
+      },
+      items: controls.flatMap(({ pins }) =>
+        pins.map(
+          ({ hole, label }) => `${terminalName(label)}: ${holeName(hole)}`,
+        ),
+      ),
+    },
+    {
+      title: "Buchsen und Fußschalter verdrahten",
+      text: "Die Anschlüsse am unteren Rand der Platine gehen an Buchsen, Fußschalter und LED.",
+      warning:
+        "Bei Effektpedalen liegt Plus außen am Stecker und Minus in der Mitte. Prüfe die Kontakte der DC-Buchse mit dem Multimeter.",
+      hasWiring: true,
+    },
+  );
+  const hasChips = list.some(({ kind }) => kind === "chip");
+  const measured = Object.entries(voltages[pedalId] ?? {});
+  steps.push({
+    ...testStep,
+    text: `Miss zuerst ohne Strom den Widerstand zwischen +9 V und GND. Bleibt er bei 0 Ω, suche den Kurzschluss. ${hasChips ? "Schließe dann das Netzteil an und prüfe die Versorgung an den leeren Sockeln. Trenne es wieder und stecke die ICs mit der Kerbe wie im Bild ein. " : ""}Miss danach diese Spannungen gegen GND, ohne Gitarre. Sie stammen aus der Simulation, 10 bis 20 % Abweichung sind normal. An hochohmigen Punkten zeigt das Multimeter weniger an.`,
+    items: measured.map(
+      ([name, pins]) =>
+        `${name}: ${Object.entries(pins ?? {})
+          .map(([pin, value]) => `${pin} ${value.toLocaleString("de-DE")} V`)
+          .join(", ")}`,
+    ),
+    board: { side: "parts", parts: [], earlier: [...earlier] },
+  });
+  return steps;
+}
+
+const cache = new Map<string, Step[]>();
+
 export function getSteps(pedalId: string) {
-  return stepsByPedal[pedalId] ?? defaultSteps;
+  const steps =
+    stepsByPedal[pedalId] ?? cache.get(pedalId) ?? createLayoutSteps(pedalId);
+  cache.set(pedalId, steps);
+  return steps;
 }
