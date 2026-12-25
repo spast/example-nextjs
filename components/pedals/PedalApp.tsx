@@ -6,6 +6,7 @@ import { BasicsScreen } from "@/components/pedals/BasicsScreen";
 import { DesignGuideScreen } from "@/components/pedals/DesignGuideScreen";
 import { DesignScreen } from "@/components/pedals/DesignScreen";
 import { DesignsScreen } from "@/components/pedals/DesignsScreen";
+import { EffectBoardScreen } from "@/components/pedals/EffectBoardScreen";
 import { ListScreen } from "@/components/pedals/ListScreen";
 import { ModsScreen } from "@/components/pedals/ModsScreen";
 import { PartsScreen } from "@/components/pedals/PartsScreen";
@@ -21,6 +22,7 @@ import { type Filter, type Pedal, pedals } from "@/config/pedals";
 import { getPrograms } from "@/config/programs";
 import { getSteps } from "@/config/steps";
 import type { Design } from "@/lib/breadboard";
+import { EMPTY_BOARD, type EffectBoard } from "@/lib/effect-board";
 import { loadBuilds, STORAGE_KEY, saveBuilds } from "@/lib/saved-builds";
 
 const tabs = [
@@ -44,6 +46,7 @@ type Screen =
   | "pedal"
   | "paywall"
   | "designs"
+  | "effect-board"
   | "design"
   | "design-guide";
 
@@ -71,6 +74,7 @@ export function PedalApp() {
   // Id of the program that runs on the pedal, by pedal id.
   const [programs, setPrograms] = useState<Record<string, string>>({});
   const [designs, setDesigns] = useState<Design[]>([]);
+  const [effectBoard, setEffectBoard] = useState<EffectBoard>(EMPTY_BOARD);
   const [designId, setDesignId] = useState<string | null>(null);
   // The server does not know what is saved, so it is loaded afterwards.
   const [loaded, setLoaded] = useState(false);
@@ -86,6 +90,7 @@ export function PedalApp() {
         setModSelections(builds.modSelections);
         setPrograms(builds.programs);
         setDesigns(builds.designs);
+        setEffectBoard(builds.board);
       }
       setLoaded(true);
     }
@@ -108,6 +113,7 @@ export function PedalApp() {
         modSelections,
         programs,
         designs,
+        board: effectBoard,
       }),
     );
   }, [
@@ -118,6 +124,7 @@ export function PedalApp() {
     modSelections,
     programs,
     designs,
+    effectBoard,
   ]);
 
   const pedal = pedals.find(({ id }) => id === pedalId) ?? pedals[0];
@@ -141,6 +148,12 @@ export function PedalApp() {
     setDesigns(
       designs.map((other) => (other.id === changed.id ? changed : other)),
     );
+  }
+
+  function openNewDesign(created: Design) {
+    setDesigns([...designs, created]);
+    setDesignId(created.id);
+    setScreen("design");
   }
 
   const goToPedal = () => setScreen("pedal");
@@ -200,12 +213,17 @@ export function PedalApp() {
               setDesignId(id);
               setScreen("design");
             }}
-            onCreate={(created) => {
-              setDesigns([...designs, created]);
-              setDesignId(created.id);
-              setScreen("design");
-            }}
+            onCreate={openNewDesign}
+            onEffects={() => setScreen("effect-board")}
             onBack={() => setScreen("list")}
+          />
+        )}
+        {screen === "effect-board" && (
+          <EffectBoardScreen
+            board={effectBoard}
+            onChange={setEffectBoard}
+            onCreate={openNewDesign}
+            onBack={() => setScreen("designs")}
           />
         )}
         {screen === "design" && design && (

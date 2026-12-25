@@ -1,0 +1,54 @@
+{
+  "width": 15,
+  "in": "h1",
+  "out": "P2.2",
+  "parts": [
+    {
+      "name": "Q1",
+      "type": "npn",
+      "value": "2N3904",
+      "legs": ["g4", "g5", "g6"]
+    },
+    {
+      "name": "Q2",
+      "type": "npn",
+      "value": "2N3904",
+      "legs": ["g9", "g8", "g7"]
+    },
+    {
+      "name": "C1",
+      "type": "electrolytic",
+      "value": 0.0000022,
+      "legs": ["i5", "i1"]
+    },
+    { "name": "R3", "type": "resistor", "value": 5600, "legs": ["i11", "i7"] },
+    { "name": "R4", "type": "resistor", "value": 100000, "legs": ["f5", "f9"] },
+    {
+      "name": "C3",
+      "type": "capacitor",
+      "value": 1e-8,
+      "legs": ["h11", "h15"]
+    },
+    {
+      "name": "R5",
+      "type": "resistor",
+      "value": 1000000,
+      "legs": ["j1", "o-1"]
+    },
+    { "name": "R1", "type": "resistor", "value": 33000, "legs": ["o+6", "j6"] },
+    { "name": "R2", "type": "resistor", "value": 470, "legs": ["o+11", "j11"] },
+    {
+      "name": "C2",
+      "type": "electrolytic",
+      "value": 0.000022,
+      "legs": ["j10", "o-10"]
+    },
+    { "name": "", "type": "wire", "value": "", "legs": ["P1.1", "o-1"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P1.2", "h10"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P1.3", "j9"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P2.1", "o-1"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P2.3", "j15"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["j4", "o-4"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["i6", "j8"] }
+  ]
+}

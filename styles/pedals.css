@@ -1557,6 +1557,176 @@
     filter: drop-shadow(0 0 2px #0b6b60) drop-shadow(0 0 2px #0b6b60);
   }
 
+  .proto-board {
+    display: block;
+    max-width: none;
+    user-select: none;
+    touch-action: manipulation;
+
+    & text {
+      font-size: 6px;
+      text-anchor: middle;
+    }
+  }
+
+  .proto-pcb {
+    fill: #1f3a35;
+    stroke: #3c5f58;
+  }
+
+  .proto-print {
+    fill: none;
+    stroke: #dfe9e4;
+    stroke-width: 0.7;
+  }
+
+  .proto-text {
+    fill: #dfe9e4;
+  }
+
+  .proto-body {
+    fill: #17191b;
+    stroke: #6f7a80;
+    stroke-width: 0.7;
+  }
+
+  .proto-metal {
+    fill: #b8bec2;
+  }
+
+  .proto-pin {
+    fill: #d9b45a;
+  }
+
+  .proto-zone {
+    fill: var(--effect-color);
+    fill-opacity: 0.22;
+    stroke: var(--effect-color);
+    stroke-width: 0.8;
+  }
+
+  .proto-zone-label {
+    fill: #16130f;
+    font-weight: 600;
+  }
+
+  .proto-part {
+    cursor: pointer;
+  }
+
+  .proto-ghost {
+    opacity: 0.42;
+  }
+
+  .proto-dimmed {
+    opacity: 0.1;
+  }
+
+  .proto-current {
+    opacity: 1;
+    filter: drop-shadow(0 0 1.5px #0b6b60) drop-shadow(0 0 2px #0b6b60);
+  }
+
+  .proto-strip {
+    fill: none;
+    stroke: var(--path-color);
+    stroke-width: 1.6;
+  }
+
+  .proto-flow {
+    fill: none;
+    pointer-events: none;
+    stroke: #faf7f2;
+    stroke-dasharray: 3 9;
+    stroke-linecap: round;
+    stroke-width: 1.6;
+  }
+
+  .effect-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .effect-choice {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    background: var(--pedal-surface);
+    border: 2px solid var(--pedal-border);
+    border-radius: 12px;
+    text-align: left;
+
+    &[aria-pressed="true"] {
+      background: color-mix(
+        in srgb,
+        var(--effect-color) 14%,
+        var(--pedal-surface)
+      );
+      border-color: var(--effect-color);
+    }
+  }
+
+  .effect-choice-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .effect-number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    background: var(--effect-color);
+    border-radius: 50%;
+    color: #16130f;
+    font-size: 13px;
+  }
+
+  .path-check {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--pedal-border);
+
+    & > .pedal-row {
+      width: 100%;
+    }
+
+    & > progress {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--path-color);
+    }
+
+    & > .pedal-chip {
+      min-height: 44px;
+      border-radius: 22px;
+    }
+  }
+
+  .path-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+
+    &::before {
+      width: 12px;
+      height: 12px;
+      background: var(--path-color);
+      border-radius: 50%;
+      content: "";
+    }
+  }
+
   .design-hole-form {
     display: flex;
     flex-wrap: wrap;
@@ -1920,6 +2090,14 @@
         fill 0.25s;
     }
 
+    .proto-flow {
+      animation: proto-flow 0.8s linear infinite;
+    }
+
+    .proto-placed {
+      transition: opacity 0.3s;
+    }
+
     .build-part-installed .board-part {
       animation: board-drop 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
     }
@@ -2039,6 +2217,12 @@
           color-mix(in srgb, var(--pedal-accent) 70%, transparent);
       }
     }
+  }
+}
+
+@keyframes proto-flow {
+  to {
+    stroke-dashoffset: -12;
   }
 }
 

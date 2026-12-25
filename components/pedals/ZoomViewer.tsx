@@ -1,6 +1,7 @@
 import {
   type CSSProperties,
   type ReactNode,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -13,10 +14,18 @@ type Props = {
   /** What is shown, for screen readers. */
   kind: "Schaltplan" | "Platine";
   initialLevel?: number;
+  /** Scrolls there when it changes. Relative to the size of the content. */
+  focus?: { x: number; y: number } | null;
   children: (style: CSSProperties) => ReactNode;
 };
 
-export function ZoomViewer({ label, kind, initialLevel = 0, children }: Props) {
+export function ZoomViewer({
+  label,
+  kind,
+  initialLevel = 0,
+  focus,
+  children,
+}: Props) {
   const [level, setLevel] = useState(initialLevel);
   const viewport = useRef<HTMLDivElement>(null);
   // Center of the visible area, relative to the size of the content.
@@ -42,6 +51,18 @@ export function ZoomViewer({ label, kind, initialLevel = 0, children }: Props) {
       center.current.y * element.scrollHeight - element.clientHeight / 2,
     );
   }, [level]);
+
+  const [x, y] = [focus?.x, focus?.y];
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element || x === undefined || y === undefined) return;
+    center.current = { x, y };
+    element.scrollTo({
+      left: x * element.scrollWidth - element.clientWidth / 2,
+      top: y * element.scrollHeight - element.clientHeight / 2,
+      behavior: "smooth",
+    });
+  }, [x, y]);
 
   return (
     <figure className="image-viewer">

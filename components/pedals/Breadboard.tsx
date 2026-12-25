@@ -12,7 +12,7 @@ import {
 import { formatValue } from "@/config/protoboard";
 
 /** Distance between two holes. */
-const PITCH = 10;
+export const PITCH = 10;
 const WIDTH = (COLUMNS + 1) * PITCH;
 const ROW_NAMES = [..."jihgfedcba"];
 const ALL_ROWS = ["o+", "o-", ...ROW_NAMES, "u+", "u-"];
@@ -39,9 +39,9 @@ const TERMINAL_COLORS: Record<string, string> = {
   OUT: "#4ea3e0",
 };
 
-type Point = { x: number; y: number };
+export type Point = { x: number; y: number };
 
-function position(hole: { row: string; column: number }): Point {
+export function position(hole: { row: string; column: number }): Point {
   const { x, y } = holePosition(hole);
   return { x: x * PITCH, y: y * PITCH };
 }
@@ -114,54 +114,7 @@ export function Breadboard({
         aria-hidden="true"
         onClick={onHole && tap}
       >
-        <rect
-          className="breadboard-body"
-          y="-14"
-          width={WIDTH}
-          height={HEIGHT * PITCH + 24}
-          rx="4"
-        />
-        <rect className="breadboard-gap" y="82" width={WIDTH} height="6" />
-        {["o+", "o-", "u+", "u-"].map((row) => {
-          const { y } = position({ row, column: 1 });
-          const isPlus = row[1] === "+";
-          return (
-            <g
-              key={row}
-              className={isPlus ? "breadboard-plus" : "breadboard-minus"}
-            >
-              <path d={`M26 ${isPlus ? y - 5 : y + 5}H614`} />
-              {[14, WIDTH - 14].map((x) => (
-                <text key={x} x={x} y={y + 2.5}>
-                  {isPlus ? "+" : "−"}
-                </text>
-              ))}
-            </g>
-          );
-        })}
-        <g className="breadboard-print">
-          {ROW_NAMES.map((row) =>
-            [3, WIDTH - 3].map((x) => (
-              <text
-                key={`${row}${x}`}
-                x={x}
-                y={position({ row, column: 1 }).y + 2}
-              >
-                {row}
-              </text>
-            )),
-          )}
-          {Array.from({ length: COLUMNS }, (_, index) => index + 1)
-            .filter((column) => column === 1 || column % 5 === 0)
-            .flatMap((column) =>
-              [23, 150].map((y) => (
-                <text key={`${column}${y}`} x={column * PITCH} y={y}>
-                  {column}
-                </text>
-              )),
-            )}
-        </g>
-        <path className="breadboard-holes" d={HOLES} />
+        <BoardFace />
         {holes
           .filter(({ row, column }) =>
             strips.has(stripOf(`${board}${row}${column}`)),
@@ -218,16 +171,76 @@ export function Breadboard({
   );
 }
 
+/** The empty board with its print. */
+export function BoardFace() {
+  return (
+    <>
+      <rect
+        className="breadboard-body"
+        y="-14"
+        width={WIDTH}
+        height={HEIGHT * PITCH + 24}
+        rx="4"
+      />
+      <rect className="breadboard-gap" y="82" width={WIDTH} height="6" />
+      {["o+", "o-", "u+", "u-"].map((row) => {
+        const { y } = position({ row, column: 1 });
+        const isPlus = row[1] === "+";
+        return (
+          <g
+            key={row}
+            className={isPlus ? "breadboard-plus" : "breadboard-minus"}
+          >
+            <path d={`M26 ${isPlus ? y - 5 : y + 5}H614`} />
+            {[14, WIDTH - 14].map((x) => (
+              <text key={x} x={x} y={y + 2.5}>
+                {isPlus ? "+" : "−"}
+              </text>
+            ))}
+          </g>
+        );
+      })}
+      <g className="breadboard-print">
+        {ROW_NAMES.map((row) =>
+          [3, WIDTH - 3].map((x) => (
+            <text
+              key={`${row}${x}`}
+              x={x}
+              y={position({ row, column: 1 }).y + 2}
+            >
+              {row}
+            </text>
+          )),
+        )}
+        {Array.from({ length: COLUMNS }, (_, index) => index + 1)
+          .filter((column) => column === 1 || column % 5 === 0)
+          .flatMap((column) =>
+            [23, 150].map((y) => (
+              <text key={`${column}${y}`} x={column * PITCH} y={y}>
+                {column}
+              </text>
+            )),
+          )}
+      </g>
+      <path className="breadboard-holes" d={HOLES} />
+    </>
+  );
+}
+
 type PartShapeProps = {
   part: PlacedPart;
   ends: (Point | null)[];
   name: string;
+  /** Of a wire. */
+  color?: string;
 };
 
-function PartShape({ part, ends, name }: PartShapeProps) {
+export function PartShape({ part, ends, name, color }: PartShapeProps) {
   const { id, type, value, legs } = part;
   const [first, second] = ends;
-  if (type === "wire") return <Wire id={id} legs={legs} ends={ends} />;
+  if (type === "wire") {
+    return <Wire id={id} legs={legs} ends={ends} color={color} />;
+  }
   if (!first || !second) {
     // The other leg is on the other board.
     const end = first ?? second;
@@ -420,19 +433,32 @@ function Legs({ ends }: { ends: (Point | null)[] }) {
   );
 }
 
-type WireProps = { id: number; legs: string[]; ends: (Point | null)[] };
+/** A slightly bent line. */
+export function wirePath(first: Point, second: Point) {
+  const isUpright = first.x === second.x;
+  const bend = 4 + Math.abs(second.x - first.x) / 12;
+  const x = (first.x + second.x) / 2 + (isUpright ? 3 : 0);
+  const y = (first.y + second.y) / 2 - (isUpright ? 0 : bend);
+  return `M${first.x} ${first.y}Q${x} ${y} ${second.x} ${second.y}`;
+}
 
-function Wire({ id, legs, ends }: WireProps) {
+type WireProps = {
+  id: number;
+  legs: string[];
+  ends: (Point | null)[];
+  color?: string;
+};
+
+function Wire({ id, legs, ends, color }: WireProps) {
   const [first, second] = ends;
   if (first && second) {
-    const bend = 4 + Math.abs(second.x - first.x) / 12;
-    const path = `M${first.x} ${first.y}Q${(first.x + second.x) / 2 + (first.x === second.x ? 3 : 0)} ${(first.y + second.y) / 2 - (first.x === second.x ? 0 : bend)} ${second.x} ${second.y}`;
+    const path = wirePath(first, second);
     return (
       <g>
         <path
           className="breadboard-wire"
           d={path}
-          stroke={WIRE_COLORS[id % WIRE_COLORS.length]}
+          stroke={color ?? WIRE_COLORS[id % WIRE_COLORS.length]}
         />
         <path className="breadboard-hit-line" d={path} />
       </g>

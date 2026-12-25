@@ -114,7 +114,7 @@ export const partOptions: PartOption[] = [
   {
     type: "opamp",
     label: "Op-Amp",
-    values: ["TL072", "NE5532", "RC4580", "LM1458"],
+    values: ["TL072", "NE5532", "RC4558", "RC4580", "LM1458"],
     initial: "TL072",
     legs: ["1", "2", "3", "4", "5", "6", "7", "8"],
     isRigid: true,

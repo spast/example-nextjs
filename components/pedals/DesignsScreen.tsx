@@ -16,6 +16,7 @@ type Props = {
   saved: boolean;
   onOpen: (id: string) => void;
   onCreate: (design: Design) => void;
+  onEffects: () => void;
   onBack: () => void;
 };
 
@@ -24,6 +25,7 @@ export function DesignsScreen({
   saved,
   onOpen,
   onCreate,
+  onEffects,
   onBack,
 }: Props) {
   return (
@@ -39,6 +41,20 @@ export function DesignsScreen({
           an, ganz ohne Löten.
         </p>
       </div>
+      <button
+        type="button"
+        className="pedal-card pedal-section"
+        onClick={onEffects}
+      >
+        <span className="pedal-section-body">
+          <span className="pedal-label-large">Effekte aufs ProtoBoard</span>
+          <span className="pedal-text-small">
+            Effekte antippen, Teil für Teil stecken, Signal, Strom und Masse
+            prüfen
+          </span>
+        </span>
+        <IconChevronRight />
+      </button>
       {designs.length > 0 && (
         <section className="pedal-sections">
           <h2 className="pedal-heading-small">Weiterbauen</h2>

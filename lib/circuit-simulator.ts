@@ -69,6 +69,8 @@ const OPAMPS: Record<
   NE5532: { gbw: 1e7, slew: 9e6, supply: 8e-3, headroom: 1.5 },
   LM1458: { gbw: 1e6, slew: 5e5, supply: 2.3e-3, headroom: 1.5 },
   TL072: { gbw: 3e6, slew: 1.3e7, supply: 2.8e-3, headroom: 1.5 },
+  // Typical values, as in the data sheets.
+  RC4558: { gbw: 3e6, slew: 1.7e6, supply: 2.5e-3, headroom: 1.5 },
   RC4580: { gbw: 1.2e7, slew: 5e6, supply: 6e-3, headroom: 1.5 },
   MCP6024: { gbw: 1e7, slew: 7e6, supply: 2e-3, headroom: 0.02 },
 };

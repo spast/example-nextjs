@@ -1,0 +1,147 @@
+{
+  "width": 23,
+  "in": "j9",
+  "out": "c19",
+  "parts": [
+    {
+      "name": "Q1",
+      "type": "npn",
+      "value": "2N3904",
+      "legs": ["c12", "c13", "c14"]
+    },
+    {
+      "name": "IC1",
+      "type": "opamp",
+      "value": "RC4558",
+      "legs": ["e5", "e6", "e7", "e8", "f8", "f7", "f6", "f5"]
+    },
+    {
+      "name": "Q2",
+      "type": "npn",
+      "value": "2N3904",
+      "legs": ["c23", "c22", "c21"]
+    },
+    { "name": "R10", "type": "resistor", "value": 1000, "legs": ["i7", "i6"] },
+    {
+      "name": "C1",
+      "type": "capacitor",
+      "value": 2.2e-8,
+      "legs": ["i9", "i13"]
+    },
+    {
+      "name": "C3",
+      "type": "capacitor",
+      "value": 4.7e-11,
+      "legs": ["b1", "b5"]
+    },
+    { "name": "D1", "type": "diode", "value": "1N4148", "legs": ["c1", "c5"] },
+    { "name": "D2", "type": "diode", "value": "1N4148", "legs": ["d5", "d1"] },
+    { "name": "R7", "type": "resistor", "value": 1000, "legs": ["h4", "h8"] },
+    {
+      "name": "C6",
+      "type": "capacitor",
+      "value": 2.2e-7,
+      "legs": ["i18", "i22"]
+    },
+    {
+      "name": "C7",
+      "type": "capacitor",
+      "value": 0.000001,
+      "legs": ["g6", "g10"]
+    },
+    {
+      "name": "R11",
+      "type": "resistor",
+      "value": 1000,
+      "legs": ["h10", "h14"]
+    },
+    {
+      "name": "C8",
+      "type": "capacitor",
+      "value": 0.000001,
+      "legs": ["b18", "b22"]
+    },
+    {
+      "name": "C9",
+      "type": "electrolytic",
+      "value": 0.00001,
+      "legs": ["e23", "e19"]
+    },
+    {
+      "name": "C2",
+      "type": "capacitor",
+      "value": 0.000001,
+      "legs": ["b12", "b7"]
+    },
+    { "name": "R6", "type": "resistor", "value": 4700, "legs": ["c6", "c11"] },
+    { "name": "R1", "type": "resistor", "value": 1000, "legs": ["f13", "e13"] },
+    {
+      "name": "R2",
+      "type": "resistor",
+      "value": 470000,
+      "legs": ["u+13", "a13"]
+    },
+    {
+      "name": "R3",
+      "type": "resistor",
+      "value": 10000,
+      "legs": ["a12", "u-12"]
+    },
+    { "name": "R4", "type": "resistor", "value": 10000, "legs": ["u+7", "a7"] },
+    {
+      "name": "C4",
+      "type": "capacitor",
+      "value": 4.7e-8,
+      "legs": ["a11", "u-11"]
+    },
+    { "name": "R5", "type": "resistor", "value": 47000, "legs": ["e1", "f1"] },
+    { "name": "R8", "type": "resistor", "value": 10000, "legs": ["u+9", "a9"] },
+    {
+      "name": "C5",
+      "type": "capacitor",
+      "value": 2.2e-7,
+      "legs": ["j8", "o-8"]
+    },
+    { "name": "R9", "type": "resistor", "value": 220, "legs": ["j22", "o-22"] },
+    {
+      "name": "R12",
+      "type": "resistor",
+      "value": 470000,
+      "legs": ["a18", "u+18"]
+    },
+    {
+      "name": "R13",
+      "type": "resistor",
+      "value": 470000,
+      "legs": ["u+22", "a22"]
+    },
+    {
+      "name": "R14",
+      "type": "resistor",
+      "value": 10000,
+      "legs": ["a23", "u-23"]
+    },
+    {
+      "name": "R15",
+      "type": "resistor",
+      "value": 100000,
+      "legs": ["a19", "u-19"]
+    },
+    { "name": "", "type": "wire", "value": "", "legs": ["P1.1", "j1"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P1.2", "j4"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P1.3", "i4"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P2.1", "d9"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P2.2", "j18"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P2.3", "j7"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P3.1", "u+1"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P3.2", "c18"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P3.3", "j14"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["a14", "o+14"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["a8", "u-8"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["j5", "o+5"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["a21", "o+21"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["a5", "f4"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["d6", "a1"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["i8", "e9"] }
+  ]
+}

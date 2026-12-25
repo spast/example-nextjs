@@ -13,6 +13,12 @@ import {
   type PlacedPart,
   POTS,
 } from "@/lib/breadboard";
+import {
+  clean,
+  EMPTY_BOARD,
+  type EffectBoard,
+  isPossible,
+} from "@/lib/effect-board";
 
 /** What someone did so far, each by pedal id. */
 export type Builds = {
@@ -26,6 +32,8 @@ export type Builds = {
   programs: Record<string, string>;
   /** Pedals designed on the ProtoBoard. */
   designs: Design[];
+  /** Effects on the ProtoBoard. */
+  board: EffectBoard;
 };
 
 // Increase the number if the format changes.
@@ -61,6 +69,7 @@ function cleanBuilds(saved: unknown): Builds {
     modSelections: {},
     programs: {},
     designs: [],
+    board: cleanBoard(toRecord(saved).board),
   };
   const source = toRecord(saved);
   if (Array.isArray(source.designs)) {
@@ -106,6 +115,27 @@ function cleanBuilds(saved: unknown): Builds {
     if (program) builds.programs[id] = program.id;
   }
   return builds;
+}
+
+function cleanBoard(saved: unknown): EffectBoard {
+  const { effects, placed } = toRecord(saved);
+  const chosen = (Array.isArray(effects) ? effects : []).flatMap((effect) => {
+    const { id, board, column, pots } = toRecord(effect);
+    return typeof id === "string" &&
+      isIndex(board) &&
+      isIndex(column) &&
+      Array.isArray(pots) &&
+      pots.every(isIndex)
+      ? [{ id, board, column, pots }]
+      : [];
+  });
+  if (!isPossible(chosen)) return EMPTY_BOARD;
+  return clean({
+    effects: chosen,
+    placed: (Array.isArray(placed) ? placed : []).filter(
+      (key) => typeof key === "string",
+    ),
+  });
 }
 
 /** Returns an empty list if it is not a design. */

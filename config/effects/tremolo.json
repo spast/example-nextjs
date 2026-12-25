@@ -1,0 +1,136 @@
+{
+  "width": 17,
+  "in": "j2",
+  "out": "c1",
+  "parts": [
+    {
+      "name": "Q4",
+      "type": "npn",
+      "value": "2N3904",
+      "legs": ["g4", "g5", "g6"]
+    },
+    {
+      "name": "Q1",
+      "type": "npn",
+      "value": "2N3904",
+      "legs": ["c5", "c6", "c7"]
+    },
+    {
+      "name": "Q2",
+      "type": "npn",
+      "value": "2N3904",
+      "legs": ["g15", "g16", "g17"]
+    },
+    {
+      "name": "Q3",
+      "type": "npn",
+      "value": "2N3904",
+      "legs": ["g14", "g13", "g12"]
+    },
+    { "name": "R3", "type": "resistor", "value": 470000, "legs": ["b6", "b7"] },
+    { "name": "R1", "type": "resistor", "value": 47000, "legs": ["i2", "i6"] },
+    {
+      "name": "C3",
+      "type": "electrolytic",
+      "value": 0.0000047,
+      "legs": ["b5", "b1"]
+    },
+    {
+      "name": "R8",
+      "type": "resistor",
+      "value": 27000,
+      "legs": ["b17", "b13"]
+    },
+    {
+      "name": "C5",
+      "type": "electrolytic",
+      "value": 0.0000047,
+      "legs": ["b12", "b8"]
+    },
+    {
+      "name": "C6",
+      "type": "electrolytic",
+      "value": 0.00001,
+      "legs": ["c16", "c12"]
+    },
+    {
+      "name": "C9",
+      "type": "capacitor",
+      "value": 4.7e-8,
+      "legs": ["i12", "i8"]
+    },
+    {
+      "name": "C4",
+      "type": "electrolytic",
+      "value": 0.00001,
+      "legs": ["d13", "d8"]
+    },
+    { "name": "R2", "type": "resistor", "value": 47000, "legs": ["j6", "o-6"] },
+    {
+      "name": "C1",
+      "type": "electrolytic",
+      "value": 0.0000047,
+      "legs": ["e6", "f6"]
+    },
+    { "name": "R4", "type": "resistor", "value": 6800, "legs": ["f7", "e7"] },
+    { "name": "R5", "type": "resistor", "value": 2200, "legs": ["o+7", "j7"] },
+    {
+      "name": "C2",
+      "type": "electrolytic",
+      "value": 0.000022,
+      "legs": ["i7", "o-7"]
+    },
+    { "name": "R6", "type": "resistor", "value": 2200, "legs": ["a5", "u-5"] },
+    { "name": "R7", "type": "resistor", "value": 47000, "legs": ["a1", "u-1"] },
+    {
+      "name": "R9",
+      "type": "resistor",
+      "value": 5600,
+      "legs": ["j13", "o-13"]
+    },
+    {
+      "name": "R10",
+      "type": "resistor",
+      "value": 2200,
+      "legs": ["o+12", "j12"]
+    },
+    { "name": "R11", "type": "resistor", "value": 2200, "legs": ["a8", "u-8"] },
+    {
+      "name": "R12",
+      "type": "resistor",
+      "value": 2200,
+      "legs": ["a12", "u-12"]
+    },
+    {
+      "name": "R13",
+      "type": "resistor",
+      "value": 2200,
+      "legs": ["a16", "u-16"]
+    },
+    {
+      "name": "C7",
+      "type": "electrolytic",
+      "value": 0.0000047,
+      "legs": ["f16", "e16"]
+    },
+    { "name": "R15", "type": "resistor", "value": 47000, "legs": ["e8", "f8"] },
+    {
+      "name": "R16",
+      "type": "resistor",
+      "value": 470000,
+      "legs": ["o+8", "j8"]
+    },
+    { "name": "", "type": "wire", "value": "", "legs": ["P1.1", "a17"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P1.2", "c17"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P1.3", "j16"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P2.1", "o-0"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P2.2", "j5"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P2.3", "h8"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["j4", "o-4"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["j17", "o+17"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["j14", "o-14"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["f5", "g8"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["f15", "f13"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["f12", "e13"] }
+  ]
+}

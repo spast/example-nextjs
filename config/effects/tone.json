@@ -1,0 +1,18 @@
+{
+  "width": 6,
+  "in": "j1",
+  "out": "P1.2",
+  "parts": [
+    { "name": "R1", "type": "resistor", "value": 22000, "legs": ["i1", "i5"] },
+    {
+      "name": "C2",
+      "type": "capacitor",
+      "value": 3.3e-9,
+      "legs": ["h1", "h6"]
+    },
+    { "name": "C1", "type": "capacitor", "value": 1e-8, "legs": ["j5", "o-5"] },
+    { "name": "R2", "type": "resistor", "value": 22000, "legs": ["j6", "o-6"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P1.1", "g5"] },
+    { "name": "", "type": "wire", "value": "", "legs": ["P1.3", "i6"] }
+  ]
+}

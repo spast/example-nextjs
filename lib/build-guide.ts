@@ -24,6 +24,8 @@ export type GuideStep = {
   hint: string;
   /** The part that is placed, if it is on a breadboard. */
   part?: PlacedPart;
+  /** Index of the pot that is screwed on instead. */
+  pot?: number;
 };
 
 const COLORS =
@@ -98,9 +100,11 @@ export function listParts(design: Design): ListItem[] {
 }
 
 /** From flat parts to tall ones. Power comes last. */
-export function createSteps(design: Design): GuideStep[] {
+export function createSteps(
+  design: Pick<Design, "parts" | "pots">,
+  names = partNames(design.parts),
+): GuideStep[] {
   const { parts, pots } = design;
-  const names = partNames(parts);
   const order =
     "opamp,npn,pnp,njf,nmos,switch,resistor,diode,capacitor,electrolytic".split(
       ",",
@@ -127,6 +131,7 @@ export function createSteps(design: Design): GuideStep[] {
         { label: "Kennlinie", place: TAPER_NAMES[pots[index].taper] },
       ],
       hint: `In die ${index + 1}. Schraubklemme von links. Der eckige Lötpunkt an der Klemme ist Bein 1.`,
+      pot: index,
     }),
   );
 
@@ -200,10 +205,12 @@ function placingHint({ type, value, legs }: PlacedPart) {
 type Nets = { id: string; name: string; part?: PlacedPart; nets: number[] };
 
 /** What every part does, along the signal path first. */
-export function explain(design: Design) {
+export function explain(
+  design: Pick<Design, "parts" | "pots">,
+  names = partNames(design.parts),
+) {
   const { parts } = design;
-  const names = partNames(parts);
-  const { nodes, pots } = buildCircuit(design);
+  const { nodes, pots } = buildCircuit(design, names);
   const net = (leg: string) => nodes.get(stripOf(leg)) ?? -1;
   const ground = net("GND");
   const input = net("IN");
@@ -405,9 +412,10 @@ export function explain(design: Design) {
     }
   }
   // Breadth-first search for the shortest way from IN to OUT.
-  let path: Nets[] | null = input === output ? [] : null;
+  type Hop = { item: Nets; from: number; to: number };
+  let path: Hop[] | null = input === output ? [] : null;
   const seen = new Set([input]);
-  let ways: { node: number; via: Nets[] }[] = [{ node: input, via: [] }];
+  let ways: { node: number; via: Hop[] }[] = [{ node: input, via: [] }];
   while (!path && ways.length > 0) {
     const next: typeof ways = [];
     for (const { node, via } of ways) {
@@ -415,17 +423,23 @@ export function explain(design: Design) {
         for (const target of follow(item, node)) {
           if (target < 0 || seen.has(target) || isFixed(target)) continue;
           seen.add(target);
-          next.push({ node: target, via: [...via, item] });
+          next.push({
+            node: target,
+            via: [...via, { item, from: node, to: target }],
+          });
         }
       }
     }
     path = next.find(({ node }) => node === output)?.via ?? null;
     ways = next;
   }
-  const inPath = path ?? [];
+  const inPath = [...new Set(path?.map(({ item }) => item))];
   const items = [...inPath, ...all.filter((item) => !inPath.includes(item))];
   return {
-    path: path && ["IN", ...path.map(({ name }) => name), "OUT"],
+    path: path && ["IN", ...path.map(({ item }) => item.name), "OUT"],
+    /** The same with ids of parts, such as "3" or "P1", and nodes. */
+    route:
+      path?.map(({ item, from, to }) => ({ id: item.id, from, to })) ?? null,
     parts: items.map((item) => ({ name: item.name, text: describe(item) })),
   };
 }

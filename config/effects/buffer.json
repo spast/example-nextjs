@@ -1,0 +1,34 @@
+{
+  "width": 6,
+  "in": "a1",
+  "out": "c2",
+  "parts": [
+    {
+      "name": "Q1",
+      "type": "npn",
+      "value": "2N3904",
+      "legs": ["c6", "c5", "c4"]
+    },
+    { "name": "C1", "type": "capacitor", "value": 1e-7, "legs": ["b1", "b5"] },
+    {
+      "name": "C2",
+      "type": "electrolytic",
+      "value": 0.00001,
+      "legs": ["e6", "e2"]
+    },
+    {
+      "name": "R1",
+      "type": "resistor",
+      "value": 470000,
+      "legs": ["u+5", "a5"]
+    },
+    { "name": "R2", "type": "resistor", "value": 10000, "legs": ["a6", "u-6"] },
+    {
+      "name": "R3",
+      "type": "resistor",
+      "value": 100000,
+      "legs": ["a2", "u-2"]
+    },
+    { "name": "", "type": "wire", "value": "", "legs": ["a4", "o+4"] }
+  ]
+}

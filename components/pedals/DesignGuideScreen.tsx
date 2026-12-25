@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef } from "react";
 import { BackButton } from "@/components/pedals/BackButton";
-import { Breadboard } from "@/components/pedals/Breadboard";
 import { highlight } from "@/components/pedals/highlight";
 import { ProgressBar } from "@/components/pedals/ProgressBar";
+import { ProtoBoard } from "@/components/pedals/ProtoBoard";
 import { DESIGN_COLOR } from "@/config/protoboard";
-import { type Design, parseHole, partNames } from "@/lib/breadboard";
+import { type Design, partNames } from "@/lib/breadboard";
 import { createSteps, explain, listParts } from "@/lib/build-guide";
 
 type Props = {
@@ -156,9 +156,6 @@ function CurrentStep({ steps, step, names }: CurrentStepProps) {
   const done = steps
     .slice(0, step + 1)
     .flatMap((other) => (other.part ? [other.part] : []));
-  const boards = new Set(
-    part?.legs.flatMap((leg) => parseHole(leg)?.board ?? []),
-  );
   return (
     <>
       {step === 0 && (
@@ -178,19 +175,14 @@ function CurrentStep({ steps, step, names }: CurrentStepProps) {
         </dl>
         <p className="pedal-text-small">{hint}</p>
       </div>
-      {part &&
-        [...boards].map((board) => (
-          <div key={board}>
-            {boards.size > 1 && <p className="pedal-caption">Brett {board}</p>}
-            <Breadboard
-              board={board}
-              parts={done}
-              names={names}
-              selected={part.id}
-              pending={[]}
-            />
-          </div>
-        ))}
+      {part && (
+        <ProtoBoard
+          parts={done}
+          names={names}
+          placed={new Set(done.map(({ id }) => id))}
+          current={part.id}
+        />
+      )}
     </>
   );
 }

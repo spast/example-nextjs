@@ -225,11 +225,8 @@ export type Circuit = {
   nodes: Map<string, number>;
 };
 
-/** Finds out what is connected with what. */
-export function buildCircuit({
-  parts,
-  pots,
-}: Pick<Design, "parts" | "pots">): Circuit {
+/** Returns a function that names the net of a strip or terminal. */
+export function joinStrips(parts: PlacedPart[]) {
   const parents = new Map<string, string>();
   function root(strip: string): string {
     const parent = parents.get(strip);
@@ -238,15 +235,24 @@ export function buildCircuit({
     parents.set(strip, top);
     return top;
   }
-  const wires = parts.filter(({ type }) => type === "wire");
-  for (const { legs } of wires) {
+  for (const { type, legs } of parts) {
+    if (type !== "wire") continue;
     parents.set(root(stripOf(legs[0])), root(stripOf(legs[1])));
   }
+  return root;
+}
+
+/** Finds out what is connected with what. */
+export function buildCircuit(
+  { parts, pots }: Pick<Design, "parts" | "pots">,
+  names = partNames(parts),
+): Circuit {
+  const root = joinStrips(parts);
+  const wires = parts.filter(({ type }) => type === "wire");
 
   const problems: Problem[] = [];
   const error = (text: string) => problems.push({ isError: true, text });
   const warn = (text: string) => problems.push({ isError: false, text });
-  const names = partNames(parts);
 
   const wired = new Set(wires.flatMap(({ legs }) => legs));
   const potLegs = pots.map((_, index) =>
@@ -394,10 +400,10 @@ export function buildCircuit({
 export function checkAtRest(
   { netlist, pots, switches }: Circuit,
   parts: PlacedPart[],
+  names = partNames(parts),
 ) {
   const problems = new Map<string, Problem>();
   let voltages: number[] = [];
-  const names = partNames(parts);
   const byName = new Map(parts.map((part) => [names.get(part.id), part]));
   try {
     // All switches to the right and to the left, each with all pots. The
